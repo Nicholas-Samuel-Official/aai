@@ -1,0 +1,71 @@
+import { ELVSystemId, ELVSystemMeta, ProjectFireAlarmConfig } from '../types/system.types';
+
+export const ELV_SYSTEMS_LIST: ELVSystemMeta[] = [
+  {
+    id: 'fire_alarm',
+    name: 'Fire Alarm System (FAS)',
+    shortCode: 'FAS',
+    color: '#ef4444',
+    accentColor: '#f87171',
+    description: 'Addressable fire detection, manual break-glass call points, and main control panels.',
+    iconName: 'Flame',
+    defaultMountingType: 'Ceiling',
+  },
+  {
+    id: 'vesda',
+    name: 'VESDA Aspirating Detection',
+    shortCode: 'VESDA',
+    color: '#f97316',
+    accentColor: '#fb923c',
+    description: 'Very Early Smoke Detection Apparatus for high-volume airport halls with ceilings > 3m.',
+    iconName: 'Wind',
+    defaultMountingType: 'Wall',
+  },
+  {
+    id: 'pava',
+    name: 'Public Address & Voice Alarm (PA/VA)',
+    shortCode: 'PAVA',
+    color: '#eab308',
+    accentColor: '#facc15',
+    description: 'EN54-24 certified voice alarm, ceiling/wall speakers, and acoustic line arrays.',
+    iconName: 'Volume2',
+    defaultMountingType: 'Ceiling',
+  },
+  {
+    id: 'cctv',
+    name: 'Video Surveillance (CCTV / VSS)',
+    shortCode: 'CCTV',
+    color: '#06b6d4',
+    accentColor: '#22d3ee',
+    description: 'Airport security surveillance network: Fixed bullet, 360° mini-domes, and motorized PTZ.',
+    iconName: 'Camera',
+    defaultMountingType: 'Ceiling',
+  },
+  {
+    id: 'access_control',
+    name: 'Access Control System (ACS)',
+    shortCode: 'ACS',
+    color: '#3b82f6',
+    accentColor: '#60a5fa',
+    description: 'Smart biometric readers, door controllers, and secure airside access points.',
+    iconName: 'ShieldCheck',
+    defaultMountingType: 'Wall',
+  },
+  {
+    id: 'bms',
+    name: 'Building Management System (BMS)',
+    shortCode: 'BMS',
+    color: '#10b981',
+    accentColor: '#34d399',
+    description: 'Terminal HVAC, environmental monitoring, DDC controllers, and VAV field sensors.',
+    iconName: 'Cpu',
+    defaultMountingType: 'Wall',
+  },
+];
+
+export const DEFAULT_FIRE_ALARM_CONFIG: ProjectFireAlarmConfig = {
+  referenceRadiusMeters: 3.0,
+  ceilingHeightThresholdMeters: 3.0,
+  vesdaRequiredAboveThreshold: true,
+  designNotes: 'Terminal 3 Phase 2 Renovation Specification: All double-height concourse zones with ceiling height > 3.0m require VESDA pipe network sampling points.',
+};
