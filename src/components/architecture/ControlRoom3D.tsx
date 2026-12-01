@@ -1,126 +1,100 @@
-import React from 'react';
-import * as THREE from 'three';
+import React, { useMemo } from 'react';
+import { UNIT_BOX_GEO, UNIT_CIRCLE_GEO, UNIT_CYLINDER_GEO, UNIT_PLANE_GEO, getCachedPlaneEdges, SHARED_MATERIALS } from '../../utils/threeCache';
+import { useSimulationStore } from '../../store/useSimulationStore';
 
-export const ControlRoom3D: React.FC = () => {
+export const ControlRoom3D: React.FC = React.memo(() => {
+  const activeAlarmCount = useSimulationStore((s) => s.activeAlarmCount);
+  const activeFaultCount = useSimulationStore((s) => s.activeFaultCount);
+
+  const screenEdges = useMemo(() => getCachedPlaneEdges(3.3, 1.1), []);
+
+  const wallStatusColor =
+    activeAlarmCount > 0 ? '#7f1d1d' : activeFaultCount > 0 ? '#78350f' : '#0f385c';
+  const indicatorColor =
+    activeAlarmCount > 0 ? '#ef4444' : activeFaultCount > 0 ? '#f59e0b' : '#22c55e';
+
   return (
     <group position={[-12, 0, -5]}>
-      {/* 1. Main Central Video Wall (Front Wall) */}
+      {/* 1. Main Central Video Wall */}
       <group position={[0, 2.4, -6.5]}>
-        {/* Curved / Multi-Panel Video Wall Frame */}
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[11, 2.6, 0.3]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.5} metalness={0.7} />
-        </mesh>
+        <mesh geometry={UNIT_BOX_GEO} scale={[11, 2.6, 0.3]} material={SHARED_MATERIALS.darkMetal} />
 
-        {/* 6 High-Resolution Simulated Displays */}
+        {/* 6 Simulated Mimic Displays */}
         {[-3.6, 0, 3.6].map((xOffset, colIdx) =>
-          [0.6, -0.6].map((yOffset, rowIdx) => (
-            <group key={`${colIdx}-${rowIdx}`} position={[xOffset, yOffset, 0.16]}>
-              <mesh>
-                <planeGeometry args={[3.3, 1.1]} />
-                <meshBasicMaterial
-                  color={
-                    colIdx === 0 && rowIdx === 0
-                      ? '#082f49' // CCTV Grid
-                      : colIdx === 1 && rowIdx === 0
-                      ? '#0f385c' // Terminal Floor Plan & FA Loops
-                      : colIdx === 2 && rowIdx === 0
-                      ? '#064e3b' // BMS Plant Gauges
-                      : colIdx === 0 && rowIdx === 1
-                      ? '#1e293b' // Flight Schedule FIDS
-                      : colIdx === 1 && rowIdx === 1
-                      ? '#164e63' // Access Control e-Gates
-                      : '#311042' // Security Analytics
-                  }
-                />
-              </mesh>
-              {/* Screen Bezel Glow Line */}
-              <lineSegments>
-                <edgesGeometry args={[new THREE.PlaneGeometry(3.3, 1.1)]} />
-                <lineBasicMaterial color="#00f2fe" transparent opacity={0.4} />
-              </lineSegments>
-            </group>
-          ))
+          [0.6, -0.6].map((yOffset, rowIdx) => {
+            const screenColor =
+              colIdx === 1 && rowIdx === 0
+                ? wallStatusColor
+                : colIdx === 0 && rowIdx === 0
+                ? '#082f49'
+                : colIdx === 2 && rowIdx === 0
+                ? '#064e3b'
+                : colIdx === 0 && rowIdx === 1
+                ? '#1e293b'
+                : colIdx === 1 && rowIdx === 1
+                ? '#164e63'
+                : '#311042';
+            return (
+              <group key={`${colIdx}-${rowIdx}`} position={[xOffset, yOffset, 0.16]}>
+                <mesh geometry={UNIT_PLANE_GEO} scale={[3.3, 1.1, 1]}>
+                  <meshBasicMaterial color={screenColor} />
+                </mesh>
+                <lineSegments geometry={screenEdges}>
+                  <lineBasicMaterial color={indicatorColor} transparent opacity={0.55} />
+                </lineSegments>
+              </group>
+            );
+          })
         )}
       </group>
 
-      {/* 2. Primary Operator Desks & Workstation Consoles */}
+      {/* 2. Operator Desks & Consoles */}
       {[-3, 3].map((dx, i) => (
         <group key={i} position={[dx, 0, -1]}>
-          {/* Curved Operator Desk Surface */}
-          <mesh position={[0, 0.75, 0]} castShadow receiveShadow>
-            <boxGeometry args={[3.2, 0.08, 1.4]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.4} metalness={0.2} />
-          </mesh>
-
-          {/* Desk Metal Legs */}
+          <mesh geometry={UNIT_BOX_GEO} scale={[3.2, 0.08, 1.4]} position={[0, 0.75, 0]} material={SHARED_MATERIALS.counterBase} />
           {[-1.4, 1.4].map((lx, j) => (
-            <mesh key={j} position={[lx, 0.37, 0]}>
-              <cylinderGeometry args={[0.04, 0.04, 0.74, 12]} />
-              <meshStandardMaterial color="#475569" metalness={0.8} />
-            </mesh>
+            <mesh key={j} geometry={UNIT_CYLINDER_GEO} scale={[0.04, 0.74, 0.04]} position={[lx, 0.37, 0]} material={SHARED_MATERIALS.brushedSteel} />
           ))}
 
-          {/* Dual Desktop Widescreen Monitors */}
           {[-0.7, 0.7].map((mx, k) => (
             <group key={k} position={[mx, 1.15, -0.2]}>
-              <mesh castShadow>
-                <boxGeometry args={[1.1, 0.65, 0.05]} />
-                <meshStandardMaterial color="#0f172a" />
+              <mesh geometry={UNIT_BOX_GEO} scale={[1.1, 0.65, 0.05]} material={SHARED_MATERIALS.darkMetal} />
+              <mesh geometry={UNIT_PLANE_GEO} scale={[1.04, 0.58, 1]} position={[0, 0, 0.03]}>
+                <meshBasicMaterial color={i === 0 ? indicatorColor : '#0284c7'} />
               </mesh>
-              <mesh position={[0, 0, 0.03]}>
-                <planeGeometry args={[1.04, 0.58]} />
-                <meshBasicMaterial color="#0284c7" />
-              </mesh>
-              {/* Stand */}
-              <mesh position={[0, -0.36, 0]}>
-                <cylinderGeometry args={[0.03, 0.03, 0.25, 8]} />
-                <meshStandardMaterial color="#64748b" />
-              </mesh>
+              <mesh geometry={UNIT_CYLINDER_GEO} scale={[0.03, 0.25, 0.03]} position={[0, -0.36, 0]} material={SHARED_MATERIALS.brushedSteel} />
             </group>
           ))}
 
-          {/* Operator Keyboard & Mouse */}
-          <mesh position={[0, 0.8, 0.2]}>
-            <boxGeometry args={[0.7, 0.02, 0.25]} />
-            <meshStandardMaterial color="#334155" />
-          </mesh>
-
-          {/* Ergonomic Mesh Operator Chair */}
+          {/* Operator Chair */}
           <group position={[0, 0, 1.1]}>
-            <mesh position={[0, 0.45, 0]}>
-              <boxGeometry args={[0.6, 0.1, 0.6]} />
-              <meshStandardMaterial color="#0f172a" />
-            </mesh>
-            <mesh position={[0, 0.85, -0.25]} rotation={[0.1, 0, 0]}>
-              <boxGeometry args={[0.55, 0.7, 0.08]} />
-              <meshStandardMaterial color="#1e293b" />
-            </mesh>
-            <mesh position={[0, 0.22, 0]}>
-              <cylinderGeometry args={[0.05, 0.05, 0.45, 8]} />
-              <meshStandardMaterial color="#64748b" metalness={0.8} />
-            </mesh>
+            <mesh geometry={UNIT_BOX_GEO} scale={[0.6, 0.1, 0.6]} position={[0, 0.45, 0]} material={SHARED_MATERIALS.darkMetal} />
+            <mesh geometry={UNIT_BOX_GEO} scale={[0.55, 0.7, 0.08]} position={[0, 0.85, -0.25]} rotation={[0.1, 0, 0]} material={SHARED_MATERIALS.counterBase} />
+            <mesh geometry={UNIT_CYLINDER_GEO} scale={[0.05, 0.45, 0.05]} position={[0, 0.22, 0]} material={SHARED_MATERIALS.brushedSteel} />
           </group>
         </group>
       ))}
 
-      {/* 3. Server Enclosure Racks (Back Wall of CCR) */}
+      {/* Interactive BMS Workstation Floor Marker (Press E prompt target) */}
+      <mesh
+        geometry={UNIT_CIRCLE_GEO}
+        scale={[1.1, 1.1, 1]}
+        position={[0, 0.03, -1.5]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <meshBasicMaterial color="#00f2fe" transparent opacity={0.25} />
+      </mesh>
+
+      {/* 3. Server Enclosure Racks */}
       <group position={[0, 1.1, 4.5]}>
         {[-3, -1, 1, 3].map((rx, idx) => (
           <group key={idx} position={[rx, 0, 0]}>
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[1.0, 2.2, 0.9]} />
-              <meshStandardMaterial color="#0b1120" roughness={0.3} metalness={0.7} />
-            </mesh>
-            {/* Server LED Activity Rows */}
-            <mesh position={[0, 0.2, 0.46]}>
-              <planeGeometry args={[0.8, 1.4]} />
+            <mesh geometry={UNIT_BOX_GEO} scale={[1.0, 2.2, 0.9]} material={SHARED_MATERIALS.darkMetal} />
+            <mesh geometry={UNIT_PLANE_GEO} scale={[0.8, 1.4, 1]} position={[0, 0.2, 0.46]}>
               <meshBasicMaterial color="#042f2e" />
             </mesh>
-            {/* Blinking Status LED cluster */}
             {[-0.2, 0, 0.2].map((lx, lidx) => (
-              <mesh key={lidx} position={[lx, 0.6, 0.47]}>
-                <circleGeometry args={[0.03, 8]} />
+              <mesh key={lidx} geometry={UNIT_CIRCLE_GEO} scale={[0.03, 0.03, 1]} position={[lx, 0.6, 0.47]}>
                 <meshBasicMaterial color={lidx === 1 ? '#00f2fe' : '#22c55e'} />
               </mesh>
             ))}
@@ -129,4 +103,4 @@ export const ControlRoom3D: React.FC = () => {
       </group>
     </group>
   );
-};
+});

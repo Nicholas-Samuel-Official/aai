@@ -3,7 +3,7 @@ import { VesdaNetwork } from '../types/vesda.types';
 export const VESDA_NETWORKS: VesdaNetwork[] = [
   {
     id: 'VESDA-NET-DEP',
-    name: 'Departure High-Ceiling Vault Aspirating Network',
+    name: 'Departure High-Ceiling Vault Aspirating Network [DEMO]',
     unitDeviceId: 'VES-L3-UNIT-01',
     floorId: 'l3_departure',
     zone: 'DEP-CHK',
@@ -15,13 +15,9 @@ export const VESDA_NETWORKS: VesdaNetwork[] = [
     maxTransitTimeAllowedSeconds: 60.0,
     status: 'Normal',
     pipeSegments: [
-      // Main feeder pipe from unit up to ceiling truss
       { id: 'p-dep-1', startPoint: [-22, 1.8, -8], endPoint: [-22, 5.7, -8], diameterMm: 25 },
-      // Horizontal trunk across check-in ceiling
       { id: 'p-dep-2', startPoint: [-22, 5.7, -8], endPoint: [18, 5.7, -8], diameterMm: 25 },
-      // Branch line A over check-in islands
       { id: 'p-dep-3', startPoint: [-10, 5.7, -8], endPoint: [-10, 5.7, 4], diameterMm: 20 },
-      // Branch line B over security screening
       { id: 'p-dep-4', startPoint: [8, 5.7, -8], endPoint: [8, 5.7, 4], diameterMm: 20 },
     ],
     samplingPoints: [
@@ -34,7 +30,7 @@ export const VESDA_NETWORKS: VesdaNetwork[] = [
   },
   {
     id: 'VESDA-NET-BSMT',
-    name: 'Basement BHS Conveyor Trench Aspirating Network',
+    name: 'Basement BHS Conveyor Trench Aspirating Network [DEMO]',
     unitDeviceId: 'VES-L0-UNIT-01',
     floorId: 'l0_basement',
     zone: 'BHS-01',
@@ -56,6 +52,29 @@ export const VESDA_NETWORKS: VesdaNetwork[] = [
       { id: 'sp-b2', code: 'SP-B2', position: [-12, 4.0, -11], holeDiameterMm: 3.4, sensitivityPercentObsPerM: 0.06, flowRateLpm: 6.4 },
       { id: 'sp-b3', code: 'SP-B3', position: [-8, 4.0, 4], holeDiameterMm: 3.2, sensitivityPercentObsPerM: 0.06, flowRateLpm: 6.3 },
       { id: 'sp-b4', code: 'SP-B4', position: [4, 4.0, 4], holeDiameterMm: 3.4, sensitivityPercentObsPerM: 0.06, flowRateLpm: 6.1 },
+    ],
+  },
+  {
+    id: 'VESDA-NET-ARR',
+    name: 'Arrival Reclaim Hall Aspirating Network [DEMO]',
+    unitDeviceId: 'VES-L1-UNIT-01',
+    floorId: 'l1_arrival',
+    zone: 'ARR-REC',
+    facpInterfaceDeviceId: 'VES-L1-MOD-01',
+    loopId: 'LOOP-02',
+    addressOnLoop: '009',
+    aspiratingFlowLpm: 46.2,
+    transitTimeSeconds: 44.0,
+    maxTransitTimeAllowedSeconds: 60.0,
+    status: 'Normal',
+    pipeSegments: [
+      { id: 'p-arr-1', startPoint: [-22, 1.6, 8], endPoint: [-22, 4.7, 8], diameterMm: 25 },
+      { id: 'p-arr-2', startPoint: [-22, 4.7, 8], endPoint: [16, 4.7, 8], diameterMm: 25 },
+    ],
+    samplingPoints: [
+      { id: 'sp-a1', code: 'SP-A1', position: [-14, 4.5, 8], holeDiameterMm: 3.2, sensitivityPercentObsPerM: 0.08, flowRateLpm: 6.0 },
+      { id: 'sp-a2', code: 'SP-A2', position: [2, 4.5, 8], holeDiameterMm: 3.2, sensitivityPercentObsPerM: 0.08, flowRateLpm: 5.9 },
+      { id: 'sp-a3', code: 'SP-A3', position: [14, 4.5, 8], holeDiameterMm: 3.4, sensitivityPercentObsPerM: 0.08, flowRateLpm: 5.8 },
     ],
   },
 ];

@@ -7,7 +7,7 @@ import { useBuildingStore } from '../../store/useBuildingStore';
 import { FLOORS_DATA } from '../../data/floors';
 
 export const CameraController: React.FC = () => {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   const controlsRef = useRef<OrbitControlsImpl>(null);
 
   const selectedFloorId = useBuildingStore((s) => s.selectedFloorId);
@@ -16,16 +16,14 @@ export const CameraController: React.FC = () => {
   const cameraPreset = useBuildingStore((s) => s.cameraPreset);
   const autoRotate = useBuildingStore((s) => s.autoRotate);
 
-  // Target positions for smooth lerp transitions
   const targetCamPos = useRef(new THREE.Vector3(55, 45, 65));
   const targetLookAt = useRef(new THREE.Vector3(0, 12, 0));
   const isTransitioning = useRef(true);
 
-  // Calculate target camera positions based on state changes
   useEffect(() => {
     isTransitioning.current = true;
+    invalidate();
 
-    // Selected floor focus
     if (selectedFloorId) {
       const floorIndex = FLOORS_DATA.findIndex((f) => f.id === selectedFloorId);
       const floor = FLOORS_DATA[floorIndex];
@@ -35,18 +33,14 @@ export const CameraController: React.FC = () => {
           : floor.baseElevation + floor.height / 2;
 
         targetLookAt.current.set(0, floorY, 0);
-
-        // Position camera angled toward the selected floor
         const dist = Math.max(floor.dimensions.width, floor.dimensions.length) * 1.35;
         targetCamPos.current.set(dist * 0.85, floorY + 14, dist * 0.95);
         return;
       }
     }
 
-    // Default building framing
     const centerY = isExploded ? ((FLOORS_DATA.length - 1) * 12 * explosionMultiplier) / 2 : 12;
     targetLookAt.current.set(0, centerY, 0);
-
     const zoomScale = isExploded ? 1.35 : 1.0;
 
     switch (cameraPreset) {
@@ -66,23 +60,21 @@ export const CameraController: React.FC = () => {
         targetCamPos.current.set(40, centerY + 10, 45);
         break;
     }
-  }, [selectedFloorId, isExploded, explosionMultiplier, cameraPreset]);
+  }, [selectedFloorId, isExploded, explosionMultiplier, cameraPreset, invalidate]);
 
-  // Smooth lerp camera movement
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
 
     if (isTransitioning.current) {
-      const factor = 1 - Math.exp(-6 * delta);
-
+      const factor = 1 - Math.exp(-7 * Math.min(delta, 0.1));
       camera.position.lerp(targetCamPos.current, factor);
       controlsRef.current.target.lerp(targetLookAt.current, factor);
       controlsRef.current.update();
+      invalidate();
 
-      // Stop high-frequency lerp once within small distance
       if (
-        camera.position.distanceTo(targetCamPos.current) < 0.1 &&
-        controlsRef.current.target.distanceTo(targetLookAt.current) < 0.1
+        camera.position.distanceTo(targetCamPos.current) < 0.12 &&
+        controlsRef.current.target.distanceTo(targetLookAt.current) < 0.12
       ) {
         isTransitioning.current = false;
       }
@@ -99,9 +91,10 @@ export const CameraController: React.FC = () => {
       panSpeed={0.8}
       minDistance={10}
       maxDistance={240}
-      maxPolarAngle={Math.PI / 2 + 0.05} // Prevent camera going beneath the ground
+      maxPolarAngle={Math.PI / 2 + 0.05}
       autoRotate={autoRotate}
       autoRotateSpeed={0.8}
+      onChange={() => invalidate()}
       makeDefault
     />
   );

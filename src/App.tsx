@@ -1,74 +1,54 @@
-import React from 'react';
-import { TopBar } from './components/ui/TopBar';
-import { LeftSidebar } from './components/ui/LeftSidebar';
-import { RightSidebar } from './components/ui/RightSidebar';
-import { BottomDashboard } from './components/ui/BottomDashboard';
-import { BuildingScene } from './components/3d/BuildingScene';
-import { ControlsOverlay } from './components/ui/ControlsOverlay';
-import { FirstPersonHUD } from './components/firstperson/FirstPersonHUD';
-import { DeviceRegister } from './pages/DeviceRegister';
-import { ControlRoomDashboard } from './components/controlroom/ControlRoomDashboard';
-import { LoopManagerView } from './components/loops/LoopManagerView';
-import { VesdaNetworkView } from './components/vesda/VesdaNetworkView';
-import { SystemArchitectureView } from './components/architecture_view/SystemArchitectureView';
-import { SimulationDrawer } from './components/simulation/SimulationDrawer';
+import React, { useEffect, useState } from 'react';
+import { SidebarNav } from './components/layout/SidebarNav';
+import { TopHeader } from './components/layout/TopHeader';
+import { DashboardPage } from './components/dashboard/DashboardPage';
+import { SensorNetworkPage } from './components/network/SensorNetworkPage';
+import { TestSensorsPage } from './components/testing/TestSensorsPage';
+import { AlarmTestingPage } from './components/testing/AlarmTestingPage';
+import { LocationViewPage } from './components/location/LocationViewPage';
+import { SettingsPage } from './components/settings/SettingsPage';
+import { FloorManagerModal } from './components/floors/FloorManagerModal';
 import { useELVStore } from './store/useELVStore';
 import { useSimulationStore } from './store/useSimulationStore';
 
 export function App() {
   const activeViewMode = useELVStore((s) => s.activeViewMode);
-  const selectedDeviceId = useELVStore((s) => s.selectedDeviceId);
+  const stepSimulation = useSimulationStore((s) => s.stepSimulation);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  const isDrawerOpen = useSimulationStore((s) => s.isDrawerOpen);
-  const setDrawerOpen = useSimulationStore((s) => s.setDrawerOpen);
+  // Shared deterministic 1Hz simulation timer; pauses automatically when browser tab is hidden
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (!document.hidden) {
+        stepSimulation();
+      }
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [stepSimulation]);
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#080c14] font-sans text-slate-100">
-      {/* Top Navigation & Status Bar */}
-      <TopBar />
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F5F7FA] text-[#172033]">
+      {/* Simple 6-Item Left Navigation Sidebar */}
+      <SidebarNav
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+      />
 
-      {/* Main Engineering Workspace */}
-      {activeViewMode === 'walkthrough' && (
-        <main className="flex-1 flex overflow-hidden relative">
-          <section className="flex-1 h-full relative overflow-hidden">
-            <BuildingScene />
-            <FirstPersonHUD />
-          </section>
-          {selectedDeviceId && <RightSidebar />}
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        <TopHeader onOpenMobileNav={() => setMobileNavOpen(true)} />
+
+        <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          {activeViewMode === 'dashboard' && <DashboardPage />}
+          {activeViewMode === 'sensor_network' && <SensorNetworkPage />}
+          {activeViewMode === 'test_sensors' && <TestSensorsPage />}
+          {activeViewMode === 'alarm_testing' && <AlarmTestingPage />}
+          {activeViewMode === 'location_view' && <LocationViewPage />}
+          {activeViewMode === 'settings' && <SettingsPage />}
         </main>
-      )}
+      </div>
 
-      {activeViewMode === '3d_viewer' && (
-        <main className="flex-1 flex overflow-hidden relative">
-          {/* Left Systems & Level Browser */}
-          <LeftSidebar />
-
-          {/* Center 3D Interactive Viewport */}
-          <section className="flex-1 h-full relative overflow-hidden">
-            <BuildingScene />
-            <ControlsOverlay />
-          </section>
-
-          {/* Right Engineering Property Inspector */}
-          <RightSidebar />
-        </main>
-      )}
-
-      {activeViewMode === 'control_room' && <ControlRoomDashboard />}
-
-      {activeViewMode === 'device_register' && <DeviceRegister />}
-
-      {activeViewMode === 'fa_loops' && <LoopManagerView />}
-
-      {activeViewMode === 'vesda_network' && <VesdaNetworkView />}
-
-      {activeViewMode === 'system_architecture' && <SystemArchitectureView />}
-
-      {/* Bottom KPI & Telemetry Dashboard */}
-      <BottomDashboard />
-
-      {/* Global Alarm & Fault Simulation Engine Drawer */}
-      <SimulationDrawer isOpen={isDrawerOpen} onClose={() => setDrawerOpen(false)} />
+      <FloorManagerModal />
     </div>
   );
 }

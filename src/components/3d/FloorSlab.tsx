@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { getCachedBoxEdges, UNIT_BOX_GEO, UNIT_PLANE_GEO } from '../../utils/threeCache';
 
 interface FloorSlabProps {
   width: number;
@@ -9,9 +10,10 @@ interface FloorSlabProps {
   isSelected: boolean;
   isDimmed: boolean;
   wireframe: boolean;
+  receiveShadow: boolean;
 }
 
-export const FloorSlab: React.FC<FloorSlabProps> = ({
+export const FloorSlab: React.FC<FloorSlabProps> = React.memo(({
   width,
   length,
   slabThickness = 0.45,
@@ -19,63 +21,77 @@ export const FloorSlab: React.FC<FloorSlabProps> = ({
   isSelected,
   isDimmed,
   wireframe,
+  receiveShadow,
 }) => {
-  // Material tuning based on selection state
   const slabColor = isSelected ? '#0f2942' : isDimmed ? '#080d16' : '#0e1626';
   const edgeColor = isSelected ? '#00f2fe' : isDimmed ? '#1e293b' : '#38bdf8';
-  const opacity = isDimmed ? 0.25 : 0.95;
+  const opacity = isDimmed ? 0.25 : 0.96;
+
+  const edgesGeo = useMemo(
+    () => getCachedBoxEdges(width, slabThickness, length),
+    [width, slabThickness, length]
+  );
 
   return (
     <group position={[0, -slabThickness / 2, 0]}>
-      {/* Main Structural Slab */}
-      <mesh receiveShadow castShadow>
-        <boxGeometry args={[width, slabThickness, length]} />
+      {/* Main Structural Slab using shared unit box scaled */}
+      <mesh
+        geometry={UNIT_BOX_GEO}
+        scale={[width, slabThickness, length]}
+        receiveShadow={receiveShadow}
+      >
         <meshStandardMaterial
           color={slabColor}
-          roughness={0.4}
-          metalness={0.3}
+          roughness={0.45}
+          metalness={0.25}
           wireframe={wireframe}
           transparent={isDimmed}
           opacity={opacity}
         />
       </mesh>
 
-      {/* Engineering Edge Outline / Slab Trim */}
-      <lineSegments>
-        <edgesGeometry args={[new THREE.BoxGeometry(width, slabThickness, length)]} />
+      {/* Cached Edge Trim */}
+      <lineSegments geometry={edgesGeo}>
         <lineBasicMaterial
           color={edgeColor}
           transparent
-          opacity={isSelected ? 1.0 : isDimmed ? 0.2 : 0.65}
-          linewidth={isSelected ? 2 : 1}
+          opacity={isSelected ? 0.95 : isDimmed ? 0.2 : 0.55}
         />
       </lineSegments>
 
-      {/* Surface Accent Grid Lines for Engineering Aesthetics */}
+      {/* Subtle Finished Surface Overlay */}
       {!wireframe && !isDimmed && (
-        <group position={[0, slabThickness / 2 + 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[width * 0.96, length * 0.96]} />
+        <mesh
+          geometry={UNIT_PLANE_GEO}
+          scale={[width * 0.96, length * 0.96, 1]}
+          position={[0, slabThickness / 2 + 0.004, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
           <meshBasicMaterial
             color={isSelected ? '#00f2fe' : color}
             wireframe
             transparent
-            opacity={isSelected ? 0.35 : 0.12}
+            opacity={isSelected ? 0.25 : 0.09}
           />
-        </group>
+        </mesh>
       )}
 
-      {/* Selected Floor Underglow Glow Ring */}
+      {/* Selected Floor Highlight Border */}
       {isSelected && (
-        <mesh position={[0, -slabThickness / 2 - 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[width + 1.2, length + 1.2]} />
+        <mesh
+          geometry={UNIT_PLANE_GEO}
+          scale={[width + 1.0, length + 1.0, 1]}
+          position={[0, -slabThickness / 2 - 0.04, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
           <meshBasicMaterial
             color="#00f2fe"
             transparent
-            opacity={0.25}
+            opacity={0.2}
             side={THREE.DoubleSide}
           />
         </mesh>
       )}
     </group>
   );
-};
+});

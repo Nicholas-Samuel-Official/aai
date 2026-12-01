@@ -1,77 +1,64 @@
 import React, { useState } from 'react';
 import {
-  Split,
-  Minimize2,
-  Grid,
-  Tag,
-  Box,
-  Columns,
-  LayoutGrid,
-  Layers,
-  Eye,
-  Sliders,
-  HelpCircle,
   Camera,
-  Compass,
+  Columns,
+  Eye,
+  Gauge,
+  Grid,
+  HelpCircle,
+  Layers,
+  LayoutGrid,
+  Tag,
 } from 'lucide-react';
 import { useBuildingStore, CameraPreset } from '../../store/useBuildingStore';
+import { useGraphicsStore } from '../../store/useGraphicsStore';
+import { GraphicsDebugPanel } from './GraphicsDebugPanel';
 
 export const ControlsOverlay: React.FC = () => {
-  const isExploded = useBuildingStore((s) => s.isExploded);
-  const toggleExploded = useBuildingStore((s) => s.toggleExploded);
-  const explosionMultiplier = useBuildingStore((s) => s.explosionMultiplier);
-  const setExplosionMultiplier = useBuildingStore((s) => s.setExplosionMultiplier);
-
-  const wireframeMode = useBuildingStore((s) => s.wireframeMode);
-  const toggleWireframe = useBuildingStore((s) => s.toggleWireframe);
-
   const showGrid = useBuildingStore((s) => s.showGrid);
   const toggleGrid = useBuildingStore((s) => s.toggleGrid);
-
   const showLabels = useBuildingStore((s) => s.showLabels);
   const toggleLabels = useBuildingStore((s) => s.toggleLabels);
-
   const showColumns = useBuildingStore((s) => s.showColumns);
   const toggleColumns = useBuildingStore((s) => s.toggleColumns);
-
   const showPartitions = useBuildingStore((s) => s.showPartitions);
   const togglePartitions = useBuildingStore((s) => s.togglePartitions);
-
   const showCeiling = useBuildingStore((s) => s.showCeiling);
   const toggleCeiling = useBuildingStore((s) => s.toggleCeiling);
-
   const transparentWalls = useBuildingStore((s) => s.transparentWalls);
   const toggleTransparentWalls = useBuildingStore((s) => s.toggleTransparentWalls);
-
   const cameraPreset = useBuildingStore((s) => s.cameraPreset);
   const setCameraPreset = useBuildingStore((s) => s.setCameraPreset);
+
+  const quality = useGraphicsStore((s) => s.quality);
+  const showDebugPanel = useGraphicsStore((s) => s.showDebugPanel);
+  const toggleDebugPanel = useGraphicsStore((s) => s.toggleDebugPanel);
 
   const [showHelp, setShowHelp] = useState(false);
 
   const cameraPresets: { id: CameraPreset; label: string }[] = [
-    { id: 'iso', label: 'ISO' },
-    { id: 'top', label: 'TOP (PLAN)' },
-    { id: 'front', label: 'FRONT (ELEV)' },
-    { id: 'side', label: 'SIDE' },
+    { id: 'iso', label: '3D Angle' },
+    { id: 'top', label: 'Top Plan' },
+    { id: 'front', label: 'Front' },
+    { id: 'side', label: 'Side' },
   ];
 
   return (
-    <div className="absolute inset-0 pointer-events-none p-4 flex flex-col justify-between z-10 select-none">
-      {/* Top Floating Controls Bar */}
-      <div className="flex items-center justify-between w-full pointer-events-auto">
-        {/* Left: Camera Angle Presets */}
-        <div className="flex items-center gap-1 p-1 bg-[#0a0f1d]/85 backdrop-blur-md border border-slate-800 rounded-lg shadow-xl">
-          <span className="text-[10px] font-mono font-bold text-slate-500 px-2 flex items-center gap-1">
-            <Camera className="w-3 h-3 text-cyan-400" /> CAM
+    <div className="absolute inset-0 pointer-events-none p-3.5 flex flex-col justify-between z-10 select-none">
+      {/* Top Floating Bar */}
+      <div className="flex items-center justify-between w-full pointer-events-auto gap-2">
+        <div className="flex items-center gap-1 p-1 bg-white/95 backdrop-blur-md border border-[#D8DEE8] rounded-lg shadow-sm">
+          <span className="text-[11px] font-semibold text-[#64748B] px-2 flex items-center gap-1">
+            <Camera className="w-3.5 h-3.5 text-[#2563EB]" /> View
           </span>
           {cameraPresets.map((preset) => (
             <button
               key={preset.id}
               onClick={() => setCameraPreset(preset.id)}
-              className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold tracking-wider transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${
                 cameraPreset === preset.id
-                  ? 'bg-cyan-500 text-slate-950 shadow-sm shadow-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#172033] hover:bg-[#F5F7FA]'
               }`}
             >
               {preset.label}
@@ -79,170 +66,113 @@ export const ControlsOverlay: React.FC = () => {
           ))}
         </div>
 
-        {/* Right: Quick Viewport Layer Toggles */}
-        <div className="flex items-center gap-1 p-1 bg-[#0a0f1d]/85 backdrop-blur-md border border-slate-800 rounded-lg shadow-xl">
-          <button
-            onClick={toggleWireframe}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              wireframeMode ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-            }`}
-            title="Toggle Wireframe Mode"
-          >
-            <Box className="w-4 h-4" />
-          </button>
-
+        <div className="flex items-center gap-1 p-1 bg-white/95 backdrop-blur-md border border-[#D8DEE8] rounded-lg shadow-sm">
           <button
             onClick={toggleGrid}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              showGrid ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            className={`p-1.5 rounded cursor-pointer ${
+              showGrid ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
             }`}
-            title="Toggle Ground Engineering Grid"
+            title="Toggle Ground Grid"
           >
             <Grid className="w-4 h-4" />
           </button>
-
           <button
             onClick={toggleLabels}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              showLabels ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            className={`p-1.5 rounded cursor-pointer ${
+              showLabels ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
             }`}
-            title="Toggle 3D Floor Labels"
+            title="Toggle Floor Labels"
           >
             <Tag className="w-4 h-4" />
           </button>
-
           <button
             onClick={toggleColumns}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              showColumns ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            className={`p-1.5 rounded cursor-pointer ${
+              showColumns ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
             }`}
             title="Toggle Structural Columns"
           >
             <Columns className="w-4 h-4" />
           </button>
-
           <button
             onClick={togglePartitions}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              showPartitions ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            className={`p-1.5 rounded cursor-pointer ${
+              showPartitions ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
             }`}
-            title="Toggle Interior Partitions"
+            title="Toggle Interior Rooms"
           >
             <LayoutGrid className="w-4 h-4" />
           </button>
-
           <button
             onClick={toggleCeiling}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              showCeiling ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            className={`p-1.5 rounded cursor-pointer ${
+              showCeiling ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
             }`}
-            title="Toggle Ceiling Grid & MEP Trays"
+            title="Toggle Ceiling"
           >
             <Layers className="w-4 h-4" />
           </button>
-
           <button
             onClick={toggleTransparentWalls}
-            className={`p-1.5 rounded text-xs transition-all cursor-pointer ${
-              transparentWalls ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+            className={`p-1.5 rounded cursor-pointer ${
+              transparentWalls ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
             }`}
-            title="Toggle Facade Glass Transparency"
+            title="Toggle Glass Transparency"
           >
             <Eye className="w-4 h-4" />
           </button>
 
-          <div className="w-px h-4 bg-slate-800 mx-0.5" />
+          <div className="w-px h-4 bg-[#D8DEE8] mx-0.5" />
 
           <button
-            onClick={() => setShowHelp(!showHelp)}
-            className="p-1.5 rounded text-slate-400 hover:text-cyan-400 hover:bg-slate-800 transition-all cursor-pointer"
-            title="Viewport Controls Guide"
+            onClick={toggleDebugPanel}
+            className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+              showDebugPanel
+                ? 'bg-[#2563EB] text-white'
+                : 'text-[#172033] hover:bg-[#F5F7FA]'
+            }`}
+            title="Graphics Quality & FPS"
+          >
+            <Gauge className="w-3.5 h-3.5" />
+            <span className="capitalize">{quality}</span>
+          </button>
+
+          <button
+            onClick={() => setShowHelp((s) => !s)}
+            className="p-1.5 rounded text-[#64748B] hover:text-[#172033] hover:bg-[#F5F7FA] cursor-pointer"
+            title="Controls Help"
           >
             <HelpCircle className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Center Modal / Tooltip for Navigation Help */}
       {showHelp && (
-        <div className="self-center p-4 rounded-xl bg-slate-900/95 backdrop-blur-md border border-cyan-500/40 text-slate-200 text-xs shadow-2xl pointer-events-auto max-w-sm">
-          <div className="flex items-center justify-between mb-2">
-            <span className="font-bold text-white flex items-center gap-1.5">
-              <Compass className="w-4 h-4 text-cyan-400" /> 3D Viewport Controls
-            </span>
-            <button
-              onClick={() => setShowHelp(false)}
-              className="text-slate-400 hover:text-white"
-            >
-              ✕
-            </button>
+        <div className="self-center p-4 rounded-xl bg-white border border-[#D8DEE8] text-xs text-[#172033] shadow-lg pointer-events-auto max-w-sm space-y-2">
+          <div className="flex items-center justify-between font-bold">
+            <span>3D Map Controls</span>
+            <button onClick={() => setShowHelp(false)} className="text-[#64748B] cursor-pointer">✕</button>
           </div>
-          <div className="space-y-1.5 font-mono text-[11px] text-slate-300">
-            <div className="flex justify-between">
-              <span className="text-slate-400">Orbit / Rotate:</span>
-              <span className="text-cyan-300">Left Click + Drag</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Pan Camera:</span>
-              <span className="text-cyan-300">Right Click + Drag</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Zoom In/Out:</span>
-              <span className="text-cyan-300">Scroll Wheel / Pinch</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Select Floor:</span>
-              <span className="text-cyan-300">Click Slab / 3D Label</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Deselect / Reset:</span>
-              <span className="text-cyan-300">Click empty background</span>
-            </div>
+          <div className="space-y-1 text-[#64748B]">
+            <div><strong className="text-[#172033]">Rotate:</strong> Left-click + Drag</div>
+            <div><strong className="text-[#172033]">Pan:</strong> Right-click + Drag</div>
+            <div><strong className="text-[#172033]">Zoom:</strong> Mouse Scroll</div>
+            <div><strong className="text-[#172033]">Inspect:</strong> Click any floor or sensor</div>
           </div>
         </div>
       )}
 
-      {/* Bottom Floating Bar: Explode Slider Controls */}
-      <div className="flex items-center justify-center w-full pointer-events-auto">
-        <div className="flex items-center gap-3 px-4 py-2 bg-[#0a0f1d]/90 backdrop-blur-md border border-slate-800 rounded-xl shadow-2xl">
-          <button
-            onClick={toggleExploded}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono font-bold tracking-wider transition-all cursor-pointer ${
-              isExploded
-                ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30'
-                : 'bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-cyan-300'
-            }`}
-          >
-            {isExploded ? (
-              <>
-                <Minimize2 className="w-3.5 h-3.5" />
-                <span>ASSEMBLE VIEW</span>
-              </>
-            ) : (
-              <>
-                <Split className="w-3.5 h-3.5" />
-                <span>EXPLODE BUILDING</span>
-              </>
-            )}
-          </button>
+      <GraphicsDebugPanel />
 
-          {isExploded && (
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-              <span className="text-[10px] font-mono text-slate-400">SPACING:</span>
-              <input
-                type="range"
-                min="0.5"
-                max="2.0"
-                step="0.1"
-                value={explosionMultiplier}
-                onChange={(e) => setExplosionMultiplier(parseFloat(e.target.value))}
-                className="w-24 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-              />
-              <span className="text-[10px] font-mono text-cyan-300 w-8 text-right">
-                {explosionMultiplier.toFixed(1)}x
-              </span>
-            </div>
-          )}
+      {/* Clean Light Color Legend */}
+      <div className="pointer-events-auto self-start bg-white/95 backdrop-blur-md border border-[#D8DEE8] rounded-xl px-3.5 py-2.5 shadow-sm text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#172033] font-medium">
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Fire Sensors</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" /> VESDA Pipes</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#eab308]" /> Voice Speakers</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" /> Cameras</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" /> Door Readers</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" /> Climate Sensors</span>
         </div>
       </div>
     </div>

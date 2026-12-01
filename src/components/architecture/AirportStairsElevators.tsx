@@ -1,86 +1,71 @@
 import React from 'react';
-import * as THREE from 'three';
+import { UNIT_BOX_GEO, UNIT_CYLINDER_GEO, UNIT_PLANE_GEO, SHARED_MATERIALS } from '../../utils/threeCache';
 
 interface ElevatorsProps {
   currentFloorElevation: number;
 }
 
-export const AirportStairsElevators: React.FC<ElevatorsProps> = () => {
+export const AirportStairsElevators: React.FC<ElevatorsProps> = React.memo(() => {
   const shaftHeight = 4.2;
 
   return (
     <group position={[-20, 0, 10]}>
-      {/* 1. Elevator Shaft Enclosure at Current Level */}
+      {/* 1. Elevator Shaft Enclosure */}
       <group position={[0, shaftHeight / 2, 0]}>
-        {/* Rear Wall */}
-        <mesh position={[0, 0, -2]}>
-          <boxGeometry args={[4, shaftHeight, 0.2]} />
-          <meshStandardMaterial color="#0f172a" metalness={0.7} />
-        </mesh>
-        {/* Side Walls */}
-        <mesh position={[-2, 0, 0]}>
-          <boxGeometry args={[0.2, shaftHeight, 4]} />
-          <meshStandardMaterial color="#0f172a" metalness={0.7} />
-        </mesh>
-        <mesh position={[2, 0, 0]}>
-          <boxGeometry args={[0.2, shaftHeight, 4]} />
-          <meshStandardMaterial color="#0f172a" metalness={0.7} />
-        </mesh>
+        <mesh geometry={UNIT_BOX_GEO} scale={[4, shaftHeight, 0.2]} position={[0, 0, -2]} material={SHARED_MATERIALS.darkMetal} />
+        <mesh geometry={UNIT_BOX_GEO} scale={[0.2, shaftHeight, 4]} position={[-2, 0, 0]} material={SHARED_MATERIALS.darkMetal} />
+        <mesh geometry={UNIT_BOX_GEO} scale={[0.2, shaftHeight, 4]} position={[2, 0, 0]} material={SHARED_MATERIALS.darkMetal} />
 
-        {/* Glazed Front with Elevator Sliding Doors */}
+        {/* Elevator Sliding Doors */}
         <group position={[0, -shaftHeight / 2 + 1.25, 2]}>
-          {/* Left Door */}
-          <mesh position={[-0.7, 0, 0]}>
-            <boxGeometry args={[1.3, 2.5, 0.08]} />
-            <meshStandardMaterial color="#38bdf8" metalness={0.9} roughness={0.1} />
-          </mesh>
-          {/* Right Door */}
-          <mesh position={[0.7, 0, 0]}>
-            <boxGeometry args={[1.3, 2.5, 0.08]} />
-            <meshStandardMaterial color="#38bdf8" metalness={0.9} roughness={0.1} />
-          </mesh>
-          {/* Door Header Indicator Screen */}
-          <mesh position={[0, 1.45, 0.05]}>
-            <planeGeometry args={[1.2, 0.3]} />
-            <meshBasicMaterial color="#0284c7" />
-          </mesh>
+          <mesh geometry={UNIT_BOX_GEO} scale={[1.3, 2.5, 0.08]} position={[-0.7, 0, 0]} material={SHARED_MATERIALS.brushedSteel} />
+          <mesh geometry={UNIT_BOX_GEO} scale={[1.3, 2.5, 0.08]} position={[0.7, 0, 0]} material={SHARED_MATERIALS.brushedSteel} />
+          <mesh geometry={UNIT_PLANE_GEO} scale={[1.2, 0.28, 1]} position={[0, 1.45, 0.05]} material={SHARED_MATERIALS.cyanGlow} />
         </group>
       </group>
 
-      {/* Floor Call Button Stanchion */}
-      <group position={[2.6, 1.1, 1.8]}>
-        <mesh>
-          <boxGeometry args={[0.15, 0.35, 0.08]} />
-          <meshStandardMaterial color="#1e293b" />
-        </mesh>
-        <mesh position={[0, 0.05, 0.05]}>
-          <circleGeometry args={[0.04, 16]} />
-          <meshBasicMaterial color="#00f2fe" />
-        </mesh>
-      </group>
-
-      {/* 2. Public Stairwell Flight Structure */}
-      <group position={[7, 0, 0]}>
-        {/* Stair Steps */}
+      {/* 2. Public Stairwell Flight */}
+      <group position={[6.5, 0, 0]}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((stepIdx) => (
           <mesh
             key={stepIdx}
+            geometry={UNIT_BOX_GEO}
+            scale={[2.2, 0.25, 0.38]}
             position={[0, stepIdx * 0.25 + 0.125, -stepIdx * 0.38 + 1]}
-            receiveShadow
-          >
-            <boxGeometry args={[2.4, 0.25, 0.38]} />
-            <meshStandardMaterial color="#334155" roughness={0.6} />
-          </mesh>
+            material={SHARED_MATERIALS.counterBase}
+          />
         ))}
+        <mesh
+          geometry={UNIT_CYLINDER_GEO}
+          scale={[0.03, 3.8, 0.03]}
+          position={[-1.1, 1.75, -0.5]}
+          rotation={[0.55, 0, 0]}
+          material={SHARED_MATERIALS.brushedSteel}
+        />
+      </group>
 
-        {/* Stainless Steel Handrail */}
-        <group position={[-1.2, 1.0, 0]}>
-          <mesh position={[0, 0.8, -0.5]} rotation={[0.55, 0, 0]}>
-            <cylinderGeometry args={[0.03, 0.03, 3.8, 12]} />
-            <meshStandardMaterial color="#cbd5e1" metalness={0.9} />
-          </mesh>
-        </group>
+      {/* 3. Visual Airport Escalator Run */}
+      <group position={[11.2, 0, 0]}>
+        {/* Inclined Escalator Truss */}
+        <mesh
+          geometry={UNIT_BOX_GEO}
+          scale={[1.4, 0.45, 4.6]}
+          position={[0, 1.3, -0.4]}
+          rotation={[0.52, 0, 0]}
+          material={SHARED_MATERIALS.darkMetal}
+        />
+        {/* Moving Balustrade Glass & Handrail */}
+        {[-0.68, 0.68].map((bx, i) => (
+          <mesh
+            key={i}
+            geometry={UNIT_BOX_GEO}
+            scale={[0.06, 0.9, 4.6]}
+            position={[bx, 1.85, -0.4]}
+            rotation={[0.52, 0, 0]}
+            material={SHARED_MATERIALS.brushedSteel}
+          />
+        ))}
       </group>
     </group>
   );
-};
+});

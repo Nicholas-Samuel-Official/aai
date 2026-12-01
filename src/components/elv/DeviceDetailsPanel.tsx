@@ -28,6 +28,7 @@ export const DeviceDetailsPanel: React.FC = () => {
   const updateDevice = useELVStore((s) => s.updateDevice);
   const deleteDevice = useELVStore((s) => s.deleteDevice);
   const duplicateDevice = useELVStore((s) => s.duplicateDevice);
+  const openDeviceInSimulator = useELVStore((s) => s.openDeviceInSimulator);
 
   const device = devices.find((d) => d.id === selectedDeviceId);
 
@@ -406,6 +407,15 @@ export const DeviceDetailsPanel: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Open Corresponding Subsystem Simulator */}
+      <button
+        onClick={() => openDeviceInSimulator(device)}
+        className="w-full py-2 px-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
+      >
+        <Sliders className="w-4 h-4" />
+        <span>OPEN IN SUBSYSTEM SIMULATOR</span>
+      </button>
     </div>
   );
 };

@@ -5,7 +5,7 @@ export interface FloorZone {
   name: string;
   code: string;
   color: string;
-  areaSqMeters: number;
+  conceptualRole: string;
 }
 
 export interface FloorData {
@@ -15,21 +15,24 @@ export interface FloorData {
   name: string;
   subtitle: string;
   description: string;
-  baseElevation: number; // In meters or scene units (assembled elevation)
-  height: number;        // Height of floor slab to ceiling in meters
+  baseElevation: number; // Conceptual 3D scene vertical stack offset
+  height: number;        // Conceptual 3D scene slab-to-ceiling height
   dimensions: {
-    width: number;       // X-axis size
-    length: number;      // Z-axis size
+    width: number;       // Conceptual 3D X-axis footprint units
+    length: number;      // Conceptual 3D Z-axis footprint units
   };
-  areaSqMeters: number;
+  conceptualLabel: string;
   color: string;
   accentColor: string;
   zones: FloorZone[];
-  // Engineering properties
   structuralType: string;
   ceilingClearance: string;
   targetElvRacks: number;
-  plannedDevices: number;
-  installedDevices: number;
-  commissionedDevices: number;
 }
+
+export const T3_GROSS_AREA_REFERENCE = {
+  overallSqMeters: 86135,
+  label: '~86,135 m² (Reported Overall T3 Integrated Terminal Gross Area Reference)',
+  disclaimer:
+    'CONCEPTUAL DEMO MODEL — Gross terminal area (~86,135 m²) is used solely as a public overall reference and is not divided across levels or used as exact architectural floorplate dimensions.',
+};

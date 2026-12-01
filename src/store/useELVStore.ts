@@ -3,17 +3,27 @@ import { persist } from 'zustand/middleware';
 import { ELVDeviceData } from '../types/device.types';
 import { ELVSystemId, ProjectFireAlarmConfig } from '../types/system.types';
 import { FloorId } from '../types/floor';
-import { INITIAL_SAMPLE_DEVICES } from '../data/sampleDevices';
+import { ALL_DEMO_DEVICES } from '../data/expandedDemoDevices';
 import { DEFAULT_FIRE_ALARM_CONFIG } from '../data/systems';
 
-export type ActiveViewMode =
-  | 'walkthrough'
-  | '3d_viewer'
-  | 'control_room'
-  | 'device_register'
-  | 'fa_loops'
-  | 'vesda_network'
-  | 'system_architecture';
+export type MainNavSection =
+  | 'dashboard'
+  | 'sensor_network'
+  | 'test_sensors'
+  | 'alarm_testing'
+  | 'location_view'
+  | 'settings';
+
+export type ActiveViewMode = MainNavSection;
+
+export type TestSensorsSubTab = 'fire_sensors' | 'bms_climate' | 'cctv' | 'access_control';
+export type SimulationSubTab =
+  | 'scenarios'
+  | 'fire_vesda'
+  | 'cctv'
+  | 'access_control'
+  | 'bms'
+  | 'pava_sprinkler';
 
 export interface PlacementConfig {
   system: ELVSystemId;
@@ -29,37 +39,47 @@ interface ELVStoreState {
   hoveredDeviceId: string | null;
   systemVisibility: Record<ELVSystemId, boolean>;
 
-  // Placement mode
   isPlacementMode: boolean;
   placementConfig: PlacementConfig;
 
-  // Fire alarm reference configuration
   fireAlarmConfig: ProjectFireAlarmConfig;
 
-  // View mode
-  activeViewMode: ActiveViewMode;
+  activeViewMode: MainNavSection;
+  testSensorsSubTab: TestSensorsSubTab;
+  simulationSubTab: SimulationSubTab;
 
-  // Actions
   setSelectedDeviceId: (id: string | null) => void;
   setHoveredDeviceId: (id: string | null) => void;
   toggleSystemVisibility: (system: ELVSystemId) => void;
   setAllSystemsVisibility: (visible: boolean) => void;
   isolateSystem: (system: ELVSystemId) => void;
 
-  // CRUD
   addDevice: (device: ELVDeviceData) => void;
   updateDevice: (id: string, updates: Partial<ELVDeviceData>) => void;
   deleteDevice: (id: string) => void;
   duplicateDevice: (id: string) => void;
 
-  // Placement controls
   enterPlacementMode: (system: ELVSystemId, deviceType: string, floorId: FloorId) => void;
   exitPlacementMode: () => void;
   setPlacementConfig: (config: Partial<PlacementConfig>) => void;
 
-  // Config & view mode
   updateFireAlarmConfig: (updates: Partial<ProjectFireAlarmConfig>) => void;
-  setActiveViewMode: (mode: ActiveViewMode) => void;
+  setActiveViewMode: (
+    mode:
+      | MainNavSection
+      | 'welcome'
+      | '3d_viewer'
+      | 'walkthrough'
+      | 'control_room'
+      | 'simulation_centre'
+      | 'device_register'
+      | 'fa_loops'
+      | 'vesda_network'
+      | 'system_architecture'
+  ) => void;
+  setTestSensorsSubTab: (tab: TestSensorsSubTab) => void;
+  setSimulationSubTab: (tab: SimulationSubTab) => void;
+  openDeviceInSimulator: (device: ELVDeviceData) => void;
   importDevices: (imported: ELVDeviceData[], replaceAll?: boolean) => void;
   resetToDemoData: () => void;
 }
@@ -73,10 +93,38 @@ const defaultSystemVisibility: Record<ELVSystemId, boolean> = {
   bms: true,
 };
 
+function normalizeSection(mode: string): MainNavSection {
+  switch (mode) {
+    case 'dashboard':
+    case 'sensor_network':
+    case 'test_sensors':
+    case 'alarm_testing':
+    case 'location_view':
+    case 'settings':
+      return mode;
+    case 'welcome':
+    case 'control_room':
+      return 'dashboard';
+    case 'fa_loops':
+    case 'vesda_network':
+    case 'system_architecture':
+      return 'sensor_network';
+    case 'simulation_centre':
+      return 'alarm_testing';
+    case '3d_viewer':
+    case 'walkthrough':
+      return 'location_view';
+    case 'device_register':
+      return 'settings';
+    default:
+      return 'dashboard';
+  }
+}
+
 export const useELVStore = create<ELVStoreState>()(
   persist(
     (set, get) => ({
-      devices: INITIAL_SAMPLE_DEVICES,
+      devices: ALL_DEMO_DEVICES,
       selectedDeviceId: null,
       hoveredDeviceId: null,
       systemVisibility: defaultSystemVisibility,
@@ -91,7 +139,9 @@ export const useELVStore = create<ELVStoreState>()(
       },
 
       fireAlarmConfig: DEFAULT_FIRE_ALARM_CONFIG,
-      activeViewMode: '3d_viewer',
+      activeViewMode: 'dashboard',
+      testSensorsSubTab: 'fire_sensors',
+      simulationSubTab: 'scenarios',
 
       setSelectedDeviceId: (id) => set({ selectedDeviceId: id }),
       setHoveredDeviceId: (id) => set({ hoveredDeviceId: id }),
@@ -198,7 +248,21 @@ export const useELVStore = create<ELVStoreState>()(
           fireAlarmConfig: { ...state.fireAlarmConfig, ...updates },
         })),
 
-      setActiveViewMode: (mode) => set({ activeViewMode: mode }),
+      setActiveViewMode: (mode) => set({ activeViewMode: normalizeSection(mode) }),
+      setTestSensorsSubTab: (testSensorsSubTab) => set({ testSensorsSubTab }),
+      setSimulationSubTab: (simulationSubTab) => set({ simulationSubTab }),
+
+      openDeviceInSimulator: (device) => {
+        let subTab: TestSensorsSubTab = 'fire_sensors';
+        if (device.system === 'cctv') subTab = 'cctv';
+        else if (device.system === 'access_control') subTab = 'access_control';
+        else if (device.system === 'bms') subTab = 'bms_climate';
+        set({
+          selectedDeviceId: device.id,
+          activeViewMode: 'test_sensors',
+          testSensorsSubTab: subTab,
+        });
+      },
 
       importDevices: (imported, replaceAll = false) =>
         set((state) => ({
@@ -207,7 +271,7 @@ export const useELVStore = create<ELVStoreState>()(
 
       resetToDemoData: () =>
         set({
-          devices: INITIAL_SAMPLE_DEVICES,
+          devices: ALL_DEMO_DEVICES,
           selectedDeviceId: null,
           isPlacementMode: false,
           systemVisibility: defaultSystemVisibility,
@@ -215,7 +279,7 @@ export const useELVStore = create<ELVStoreState>()(
         }),
     }),
     {
-      name: 'maa-t3-elv-storage-v3',
+      name: 'maa-t3-elv-storage-v4',
       partialize: (state) => ({
         devices: state.devices,
         fireAlarmConfig: state.fireAlarmConfig,

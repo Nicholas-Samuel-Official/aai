@@ -1,182 +1,386 @@
 import React from 'react';
 import {
-  Activity,
-  Flame,
-  Wind,
-  Volume2,
-  Camera,
-  ShieldCheck,
-  Cpu,
   AlertTriangle,
-  CheckCircle,
+  Camera,
+  CheckCircle2,
+  Cpu,
   Eye,
-  RotateCcw,
-  Sliders,
-  ExternalLink,
+  Flame,
+  Layers,
+  Monitor,
   Radio,
-  Server,
+  RotateCcw,
+  ShieldCheck,
+  Sliders,
+  Volume2,
+  Wind,
   Zap,
 } from 'lucide-react';
 import { useELVStore } from '../../store/useELVStore';
 import { useLoopStore } from '../../store/useLoopStore';
 import { useSimulationStore } from '../../store/useSimulationStore';
 import { useFirstPersonStore } from '../../store/useFirstPersonStore';
-import { VESDA_NETWORKS } from '../../data/vesdaNetworks';
 import { FLOORS_DATA } from '../../data/floors';
+import { VESDA_NETWORKS } from '../../data/vesdaNetworks';
+import { ELV_SYSTEMS_LIST } from '../../data/systems';
 
 export const ControlRoomDashboard: React.FC = () => {
   const devices = useELVStore((s) => s.devices);
   const setActiveViewMode = useELVStore((s) => s.setActiveViewMode);
+  const setSimulationSubTab = useELVStore((s) => s.setSimulationSubTab);
   const loops = useLoopStore((s) => s.loops);
-  const getLoopCalculation = useLoopStore((s) => s.getLoopCalculation);
 
+  const deviceStates = useSimulationStore((s) => s.deviceStates);
   const events = useSimulationStore((s) => s.events);
   const activeAlarmCount = useSimulationStore((s) => s.activeAlarmCount);
   const activeFaultCount = useSimulationStore((s) => s.activeFaultCount);
-  const resetAllEvents = useSimulationStore((s) => s.resetAllEvents);
+  const offlineDeviceCount = useSimulationStore((s) => s.offlineDeviceCount);
+  const vesdaRuntime = useSimulationStore((s) => s.vesdaRuntime);
+  const loopStatus = useSimulationStore((s) => s.loopStatus);
+  const doors = useSimulationStore((s) => s.doors);
+  const bmsPoints = useSimulationStore((s) => s.bmsPoints);
+  const pavaZones = useSimulationStore((s) => s.pavaZones);
+  const sprinklers = useSimulationStore((s) => s.sprinklers);
+  const specializedSystems = useSimulationStore((s) => s.specializedSystems);
+  const acknowledgeEvent = useSimulationStore((s) => s.acknowledgeEvent);
+  const resetSimulation = useSimulationStore((s) => s.resetSimulation);
 
   const enterWalkthrough = useFirstPersonStore((s) => s.enterWalkthrough);
 
-  // Subsystem stats dynamically calculated from shared device database
-  const faDevices = devices.filter((d) => d.system === 'fire_alarm');
-  const vesdaDevices = devices.filter((d) => d.system === 'vesda');
-  const pavaDevices = devices.filter((d) => d.system === 'pava');
-  const cctvDevices = devices.filter((d) => d.system === 'cctv');
-  const acsDevices = devices.filter((d) => d.system === 'access_control');
-  const bmsDevices = devices.filter((d) => d.system === 'bms');
+  // Dynamically computed totals from shared Central Simulation Engine + ELV Store
+  const totalDevices = devices.length;
+  const normalDevices = devices.filter((d) => {
+    const st = deviceStates[d.id];
+    return !st || (st.online && !st.alarmState && !st.faultState && st.status === 'Normal');
+  }).length;
 
-  const cctvOnline = cctvDevices.filter((d) => d.installationStatus === 'Commissioned').length;
-  const acsOnline = acsDevices.filter((d) => d.installationStatus === 'Commissioned').length;
+  const cctvDevs = devices.filter((d) => d.system === 'cctv');
+  const cctvOnline = cctvDevs.filter((d) => deviceStates[d.id]?.online !== false).length;
+
+  const acsAlarmOrFaultDoors = doors.filter(
+    (d) =>
+      d.physicalState === 'Forced Open' ||
+      d.physicalState === 'Held Open' ||
+      !d.readerOnline ||
+      !d.controllerOnline
+  ).length;
+
+  const pavaAlarmOrFault = pavaZones.filter((z) => z.condition !== 'Normal').length;
+  const sprkAlarmOrFault = sprinklers.filter(
+    (s) => s.flowSwitchActive || s.supervisoryActive || s.faultState
+  ).length;
+
+  const openSimTab = (tab: 'scenarios' | 'fire_vesda' | 'cctv' | 'access_control' | 'bms' | 'pava_sprinkler') => {
+    setSimulationSubTab(tab);
+    setActiveViewMode('simulation_centre');
+  };
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-3.5rem-4.5rem)] bg-[#080c14] overflow-y-auto p-5 select-none scrollbar-thin scrollbar-thumb-slate-800 space-y-5">
-      {/* 1. Header Bar: Control Room Status & Walkthrough Link */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-slate-900/95 via-cyan-950/40 to-slate-900/95 border border-cyan-500/30 shadow-2xl">
+    <div className="flex-1 flex flex-col min-h-0 bg-[#080c14] overflow-y-auto p-5 select-none space-y-5">
+      {/* Safety Banner */}
+      <div className="px-4 py-2 rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-200 text-xs font-mono font-bold flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-amber-400" />
+          SIMULATION ONLY — NOT CONNECTED TO LIVE AIRPORT EQUIPMENT.
+        </span>
+        <span className="text-[10px] text-amber-300/80">
+          Populated live from Central Simulation Engine · Conceptual Demo Model
+        </span>
+      </div>
+
+      {/* Control Room Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-slate-900/95 via-cyan-950/35 to-slate-900/95 border border-cyan-500/30">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 shadow-lg shadow-cyan-500/20">
-            <Cpu className="w-6 h-6 animate-pulse" />
+          <div className="w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300">
+            <Monitor className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-white tracking-wide">
-                MAA T3 CENTRAL AIRPORT CONTROL ROOM (CCR)
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-white">
+                MAA T3 MAIN BMS CONTROL ROOM (CCR-01)
               </h2>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950/90 text-emerald-400 border border-emerald-700/60 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                ONLINE • ALL BUSES HEALTHY
+              <span
+                className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                  activeAlarmCount > 0
+                    ? 'bg-rose-950 text-rose-300 border-rose-500/60'
+                    : activeFaultCount > 0
+                    ? 'bg-amber-950 text-amber-300 border-amber-500/60'
+                    : 'bg-emerald-950 text-emerald-400 border-emerald-700/60'
+                }`}
+              >
+                {activeAlarmCount > 0
+                  ? 'ACTIVE ALARM CONDITION'
+                  : activeFaultCount > 0
+                  ? 'SUPERVISORY / FAULT'
+                  : 'ALL DEMO SYSTEMS NORMAL'}
               </span>
             </div>
             <span className="text-xs text-slate-400 font-mono">
-              BMS Workstation Host: 10.120.20.10 • Mezzanine CCR-01 • Desigo CC v5.1 Central Supervisory Hub
+              Mezzanine CCR Supervisory Workstation · 12 Integrated Airport Systems
             </span>
           </div>
         </div>
 
-        {/* Enter Physical Control Room in 3D Button */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => openSimTab('scenarios')}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-mono font-bold text-xs cursor-pointer"
+          >
+            <Sliders className="w-4 h-4" />
+            <span>SIMULATION CENTRE</span>
+          </button>
           <button
             onClick={() => {
               setActiveViewMode('walkthrough');
-              enterWalkthrough('l2_mezzanine', [-12, 1.7, -5]);
+              enterWalkthrough('l2_mezzanine', [-12, 1.7, -3.5]);
             }}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono tracking-wider shadow-lg shadow-cyan-500/30 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono font-bold text-xs cursor-pointer"
           >
             <Eye className="w-4 h-4" />
-            <span>ENTER 3D CONTROL ROOM (WALKTHROUGH)</span>
+            <span>ENTER 3D CCR WALKTHROUGH</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Top Metric KPI Gauges */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono uppercase text-slate-400 block mb-0.5">Active Alarms</span>
-            <div className="text-2xl font-bold font-mono text-white flex items-center gap-2">
-              <span className={activeAlarmCount > 0 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}>
-                {activeAlarmCount}
-              </span>
-              <span className="text-xs font-sans font-normal text-slate-400">
-                {activeAlarmCount === 0 ? 'All Clear' : 'Requires Action'}
-              </span>
-            </div>
-          </div>
-          <Flame className={`w-8 h-8 ${activeAlarmCount > 0 ? 'text-rose-400' : 'text-slate-700'}`} />
+      {/* 5 Top Telemetry Summary Cards (Never Hardcoded) */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <span className="text-[10px] font-mono uppercase text-slate-400 block">Total Demo Devices</span>
+          <div className="text-2xl font-bold font-mono text-white mt-0.5">{totalDevices}</div>
+          <span className="text-[10px] font-mono text-cyan-400">5 Conceptual Levels</span>
         </div>
-
-        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono uppercase text-slate-400 block mb-0.5">System Faults</span>
-            <div className="text-2xl font-bold font-mono text-white flex items-center gap-2">
-              <span className={activeFaultCount > 0 ? 'text-amber-400' : 'text-slate-300'}>
-                {activeFaultCount}
-              </span>
-              <span className="text-xs font-sans font-normal text-slate-400">Degraded Nodes</span>
-            </div>
-          </div>
-          <AlertTriangle className={`w-8 h-8 ${activeFaultCount > 0 ? 'text-amber-400' : 'text-slate-700'}`} />
+        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <span className="text-[10px] font-mono uppercase text-slate-400 block">Normal Devices</span>
+          <div className="text-2xl font-bold font-mono text-emerald-400 mt-0.5">{normalDevices}</div>
+          <span className="text-[10px] font-mono text-slate-400">
+            {totalDevices > 0 ? Math.round((normalDevices / totalDevices) * 100) : 100}% Healthy
+          </span>
         </div>
-
-        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono uppercase text-slate-400 block mb-0.5">CCTV Video Availability</span>
-            <div className="text-2xl font-bold font-mono text-cyan-300">
-              {cctvDevices.length > 0 ? Math.round((cctvOnline / cctvDevices.length) * 100) : 100}%
-            </div>
+        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <span className="text-[10px] font-mono uppercase text-slate-400 block">Active Alarms</span>
+          <div className={`text-2xl font-bold font-mono mt-0.5 ${activeAlarmCount > 0 ? 'text-rose-400' : 'text-slate-200'}`}>
+            {activeAlarmCount}
           </div>
-          <Camera className="w-8 h-8 text-cyan-500/60" />
+          <span className="text-[10px] font-mono text-slate-400">Critical Priority</span>
         </div>
-
-        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-mono uppercase text-slate-400 block mb-0.5">DigiYatra E-Gates</span>
-            <div className="text-2xl font-bold font-mono text-emerald-400">
-              {acsOnline}/{acsDevices.length} Online
-            </div>
+        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <span className="text-[10px] font-mono uppercase text-slate-400 block">Active Faults</span>
+          <div className={`text-2xl font-bold font-mono mt-0.5 ${activeFaultCount > 0 ? 'text-amber-400' : 'text-slate-200'}`}>
+            {activeFaultCount}
           </div>
-          <ShieldCheck className="w-8 h-8 text-emerald-500/60" />
+          <span className="text-[10px] font-mono text-slate-400">Supervisory / Comms</span>
+        </div>
+        <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+          <span className="text-[10px] font-mono uppercase text-slate-400 block">Offline Devices</span>
+          <div className={`text-2xl font-bold font-mono mt-0.5 ${offlineDeviceCount > 0 ? 'text-rose-300' : 'text-slate-200'}`}>
+            {offlineDeviceCount}
+          </div>
+          <span className="text-[10px] font-mono text-slate-400">Heartbeat Timeout</span>
         </div>
       </div>
 
-      {/* 3. Subsystem Detailed Monitoring Blocks (Fire Alarm, VESDA, PAVA, BMS) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* BLOCK A: FIRE ALARM SYSTEM & 4 ADDRESSABLE LOOPS */}
-        <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div className="flex items-center gap-2 text-rose-400 font-bold text-sm">
-              <Flame className="w-4 h-4" />
-              <span>Fire Alarm Addressable Loop Telemetry ({loops.length} Loops)</span>
-            </div>
-            <button
-              onClick={() => setActiveViewMode('fa_loops')}
-              className="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
-            >
-              Loop Manager <ExternalLink className="w-3 h-3" />
-            </button>
-          </div>
+      {/* 12-System Supervisory Matrix */}
+      <div className="p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+          <span className="text-xs font-mono font-bold text-white flex items-center gap-2">
+            <Radio className="w-4 h-4 text-cyan-400" />
+            SYSTEM-WISE STATUS (ALL 12 CONFIGURED SYSTEMS)
+          </span>
+          <button
+            onClick={resetSimulation}
+            className="text-[10px] font-mono text-cyan-400 hover:text-cyan-200 flex items-center gap-1 cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" /> Reset All Demo States
+          </button>
+        </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          {/* 1. Fire Alarm */}
+          <button
+            onClick={() => openSimTab('fire_vesda')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-rose-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-rose-400 flex items-center gap-1.5"><Flame className="w-3.5 h-3.5" /> 1. Fire Safety (FAS)</span>
+              <span className="font-mono text-[10px] text-slate-300">{loops.length} Loops</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {Object.values(loopStatus).includes('Alarm')
+                ? 'ALARM ACTIVE ON LOOP'
+                : Object.values(loopStatus).includes('Fault')
+                ? 'LOOP FAULT'
+                : 'All 4 Loops Normal'}
+            </div>
+          </button>
+
+          {/* 2. VESDA */}
+          <button
+            onClick={() => openSimTab('fire_vesda')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-orange-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-orange-400 flex items-center gap-1.5"><Wind className="w-3.5 h-3.5" /> 2. Early Smoke (VESDA)</span>
+              <span className="font-mono text-[10px] text-slate-300">{VESDA_NETWORKS.length} Networks</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {Object.values(vesdaRuntime).some((v) => v.status === 'Fire1')
+                ? 'FIRE 1 ALARM'
+                : Object.values(vesdaRuntime).some((v) => v.status !== 'Normal')
+                ? 'PRE-ALARM / FAULT'
+                : 'Aspirating Flow Normal'}
+            </div>
+          </button>
+
+          {/* 3. PAVA */}
+          <button
+            onClick={() => openSimTab('pava_sprinkler')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-amber-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-amber-400 flex items-center gap-1.5"><Volume2 className="w-3.5 h-3.5" /> 3. Voice Alerts (PAVA)</span>
+              <span className="font-mono text-[10px] text-slate-300">{pavaZones.length} Zones</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {pavaAlarmOrFault > 0 ? `${pavaAlarmOrFault} Zone(s) Active/Fault` : 'All 5 Zones Standby'}
+            </div>
+          </button>
+
+          {/* 4. CCTV */}
+          <button
+            onClick={() => openSimTab('cctv')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-cyan-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-cyan-400 flex items-center gap-1.5"><Camera className="w-3.5 h-3.5" /> 4. Cameras (CCTV)</span>
+              <span className="font-mono text-[10px] text-slate-300">{cctvOnline}/{cctvDevs.length} Online</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {cctvOnline < cctvDevs.length ? `${cctvDevs.length - cctvOnline} Stream Offline` : 'All Virtual Feeds Online'}
+            </div>
+          </button>
+
+          {/* 5. Access Control */}
+          <button
+            onClick={() => openSimTab('access_control')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-blue-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-blue-400 flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" /> 5. Door Access (ACS)</span>
+              <span className="font-mono text-[10px] text-slate-300">{doors.length} Doors</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {acsAlarmOrFaultDoors > 0 ? `${acsAlarmOrFaultDoors} Door Alert(s)` : 'All Portals Secured'}
+            </div>
+          </button>
+
+          {/* 6. BMS Sensors */}
+          <button
+            onClick={() => openSimTab('bms')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-emerald-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-emerald-400 flex items-center gap-1.5"><Cpu className="w-3.5 h-3.5" /> 6. Climate &amp; Air (BMS)</span>
+              <span className="font-mono text-[10px] text-slate-300">{bmsPoints.length} Points</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {bmsPoints.some((p) => !p.commOnline || p.value >= p.alarmThreshold)
+                ? 'Point Alarm / Comms Fault'
+                : 'BACnet DDC Healthy'}
+            </div>
+          </button>
+
+          {/* 7. Sprinkler Interfaces */}
+          <button
+            onClick={() => openSimTab('pava_sprinkler')}
+            className="p-3 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-sky-500/50 text-left cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-sky-400 flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> 7. Fire Sprinklers</span>
+              <span className="font-mono text-[10px] text-slate-300">{sprinklers.length} Risers</span>
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 mt-1">
+              {sprkAlarmOrFault > 0 ? `${sprkAlarmOrFault} Flow/Supervisory` : 'Valves Open · Normal'}
+            </div>
+          </button>
+
+          {/* 8-12. Specialized Airport Systems (ATRS, XRAY, PFMS, PFS, FIDS) */}
+          {specializedSystems.map((sys, idx) => (
+            <div
+              key={sys.id}
+              className={`p-3 rounded-xl bg-slate-950/85 border ${
+                sys.status === 'Alarm' ? 'border-rose-500/60' : 'border-slate-800'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-100">
+                  {8 + idx}. {sys.id}
+                </span>
+                <span
+                  className={`text-[10px] font-mono font-bold ${
+                    sys.status === 'Alarm' ? 'text-rose-400' : 'text-emerald-400'
+                  }`}
+                >
+                  {sys.status.toUpperCase()}
+                </span>
+              </div>
+              <div className="text-[10px] text-slate-400 truncate mt-0.5">{sys.name}</div>
+              <div className="text-[10px] font-mono text-cyan-300 mt-1">
+                {sys.metricLabel}: {sys.metricValue}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Floor-wise Status + Recent Events */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Floor-wise Status */}
+        <div className="lg:col-span-6 p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold text-white border-b border-slate-800 pb-2">
+            <Layers className="w-4 h-4 text-cyan-400" />
+            <span>FLOOR-WISE STATUS (CONCEPTUAL 5 LEVELS)</span>
+          </div>
           <div className="space-y-2">
-            {loops.map((lp) => {
-              const calc = getLoopCalculation(lp.id);
+            {FLOORS_DATA.map((floor) => {
+              const fDevs = devices.filter((d) => d.floorId === floor.id);
+              const fAlarms = fDevs.filter((d) => deviceStates[d.id]?.alarmState).length;
+              const fFaults = fDevs.filter((d) => deviceStates[d.id]?.faultState).length;
+              const fOffline = fDevs.filter((d) => deviceStates[d.id]?.online === false).length;
+
               return (
-                <div key={lp.id} className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: lp.color }} />
-                      <span className="text-xs font-bold text-slate-100">{lp.name}</span>
+                <div
+                  key={floor.id}
+                  className="p-2.5 rounded-xl bg-slate-950/85 border border-slate-800 flex items-center justify-between text-xs font-mono"
+                >
+                  <div>
+                    <div className="font-bold text-white">
+                      <span style={{ color: floor.accentColor }}>{floor.code}</span> · {floor.name}
                     </div>
-                    <span className="text-[10px] font-mono text-cyan-300">
-                      {calc?.allocatedCount} / {calc?.maxCapacity} Devices ({calc?.utilisationPercent}%)
-                    </span>
+                    <div className="text-[10px] text-slate-400">
+                      {fDevs.length} Demo Devices · {ELV_SYSTEMS_LIST.length} Subsystems
+                    </div>
                   </div>
-                  {/* Progress bar with 80% planning limit mark */}
-                  <div className="relative w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-cyan-500 to-rose-500 transition-all"
-                      style={{ width: `${calc?.utilisationPercent}%` }}
-                    />
-                    {/* 80% threshold marker */}
-                    <div className="absolute top-0 bottom-0 left-[80%] w-0.5 bg-amber-400" title="80% Planning Limit" />
+                  <div className="flex items-center gap-2 text-[10px]">
+                    {fAlarms > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/50 font-bold">
+                        {fAlarms} ALARM
+                      </span>
+                    )}
+                    {fFaults > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/50 font-bold">
+                        {fFaults} FAULT
+                      </span>
+                    )}
+                    {fOffline > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">
+                        {fOffline} OFFLINE
+                      </span>
+                    )}
+                    {fAlarms === 0 && fFaults === 0 && fOffline === 0 && (
+                      <span className="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 font-bold">
+                        NORMAL
+                      </span>
+                    )}
                   </div>
                 </div>
               );
@@ -184,99 +388,64 @@ export const ControlRoomDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* BLOCK B: VESDA ASPIRATING LASER NETWORK */}
-        <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
+        {/* Recent Events */}
+        <div className="lg:col-span-6 p-4 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-            <div className="flex items-center gap-2 text-orange-400 font-bold text-sm">
-              <Wind className="w-4 h-4" />
-              <span>VESDA Aspirating Network Status ({VESDA_NETWORKS.length} Networks)</span>
+            <span className="text-xs font-mono font-bold text-white">
+              RECENT CENTRAL EVENTS ({events.length})
+            </span>
+            <button
+              onClick={() => openSimTab('scenarios')}
+              className="text-[10px] font-mono text-cyan-400 hover:text-cyan-200 cursor-pointer"
+            >
+              Open Full Event Log →
+            </button>
+          </div>
+          {events.length === 0 ? (
+            <div className="p-6 text-center text-xs font-mono text-slate-500 bg-slate-950/70 rounded-xl">
+              No active alarm or fault events. Use the Simulation Centre to trigger demo scenarios.
             </div>
-            <button
-              onClick={() => setActiveViewMode('vesda_network')}
-              className="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
-            >
-              Network View <ExternalLink className="w-3 h-3" />
-            </button>
-          </div>
-
-          <div className="space-y-2">
-            {VESDA_NETWORKS.map((vnet) => (
-              <div key={vnet.id} className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800/80 text-xs">
-                <div className="flex items-center justify-between mb-1 font-bold text-slate-200">
-                  <span>{vnet.name}</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800">
-                    {vnet.status}
-                  </span>
+          ) : (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {events.slice(0, 10).map((evt) => (
+                <div
+                  key={evt.id}
+                  className="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-start justify-between gap-2 text-xs font-mono"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={
+                          evt.severity === 'CRITICAL'
+                            ? 'text-rose-400 font-bold'
+                            : evt.severity === 'WARNING'
+                            ? 'text-amber-300 font-bold'
+                            : 'text-emerald-400 font-bold'
+                        }
+                      >
+                        {evt.eventType}
+                      </span>
+                      <span className="text-[10px] text-slate-500">{evt.timestamp}</span>
+                    </div>
+                    <div className="text-[11px] font-sans text-slate-200 mt-0.5">{evt.message}</div>
+                  </div>
+                  {!evt.acknowledged ? (
+                    <button
+                      onClick={() => acknowledgeEvent(evt.id)}
+                      className="px-2 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40 text-[10px] shrink-0 cursor-pointer"
+                    >
+                      ACK
+                    </button>
+                  ) : (
+                    <span className="text-emerald-400 text-[10px] flex items-center gap-1 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" /> ACK
+                    </span>
+                  )}
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-slate-400 mt-2">
-                  <div>
-                    <span>Air Flow:</span>
-                    <span className="text-cyan-300 block font-bold">{vnet.aspiratingFlowLpm} L/min</span>
-                  </div>
-                  <div>
-                    <span>Transit Time:</span>
-                    <span className="text-emerald-400 block font-bold">{vnet.transitTimeSeconds}s (OK)</span>
-                  </div>
-                  <div>
-                    <span>Loop Interface:</span>
-                    <span className="text-slate-200 block font-bold">{vnet.loopId} Addr {vnet.addressOnLoop}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Live Central Event Log & Alarm History */}
-      <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-          <div className="flex items-center gap-2 text-cyan-400 font-bold text-sm">
-            <Radio className="w-4 h-4" />
-            <span>Integrated Central Event Log & Supervisory Audit ({events.length} Events)</span>
-          </div>
-          {events.length > 0 && (
-            <button
-              onClick={resetAllEvents}
-              className="text-xs font-mono text-slate-400 hover:text-white flex items-center gap-1"
-            >
-              <RotateCcw className="w-3 h-3" /> Reset Event Log
-            </button>
+              ))}
+            </div>
           )}
         </div>
-
-        {events.length === 0 ? (
-          <div className="p-6 text-center text-slate-500 font-mono text-xs">
-            <CheckCircle className="w-6 h-6 text-emerald-500/60 mx-auto mb-1.5" />
-            No active alarms or faults. All airport ELV subsystems operating normally within baseline thresholds.
-          </div>
-        ) : (
-          <div className="space-y-2 max-h-56 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800 font-mono text-xs">
-            {events.map((evt) => (
-              <div
-                key={evt.id}
-                className={`p-2.5 rounded-lg border flex items-center justify-between gap-3 ${
-                  evt.severity === 'CRITICAL'
-                    ? 'bg-rose-950/50 border-rose-800/80 text-rose-200'
-                    : 'bg-amber-950/40 border-amber-800/80 text-amber-200'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-[10px] text-slate-400">{evt.timestamp}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                      evt.severity === 'CRITICAL' ? 'bg-rose-900 text-rose-200' : 'bg-amber-900 text-amber-200'
-                    }`}
-                  >
-                    {evt.eventType}
-                  </span>
-                  <span className="font-sans text-xs">{evt.message}</span>
-                </div>
-                <span className="text-[10px] text-slate-400">{evt.floorId} • {evt.zone}</span>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );

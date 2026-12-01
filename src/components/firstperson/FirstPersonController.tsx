@@ -1,46 +1,57 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useFirstPersonStore } from '../../store/useFirstPersonStore';
+import {
+  CCR_WORKSTATION_POS,
+  playerTransformRef,
+  useFirstPersonStore,
+} from '../../store/useFirstPersonStore';
 import { useELVStore } from '../../store/useELVStore';
 import { useBuildingStore } from '../../store/useBuildingStore';
 import { FLOORS_DATA } from '../../data/floors';
+import { ELVDeviceData } from '../../types/device.types';
+
+// Reusable scratch vectors (zero per-frame allocations)
+const _forward = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _moveDir = new THREE.Vector3();
 
 export const FirstPersonController: React.FC = () => {
-  const { camera, gl } = useThree();
+  const { camera, gl, invalidate } = useThree();
 
   const isWalkthroughActive = useFirstPersonStore((s) => s.isWalkthroughActive);
   const playerFloorId = useFirstPersonStore((s) => s.playerFloorId);
   const playerPosition = useFirstPersonStore((s) => s.playerPosition);
-  const setPlayerPosition = useFirstPersonStore((s) => s.setPlayerPosition);
-  const setInteractiveTargetDevice = useFirstPersonStore((s) => s.setInteractiveTargetDevice);
+  const syncPlayerTelemetry = useFirstPersonStore((s) => s.syncPlayerTelemetry);
+  const setInteractiveTarget = useFirstPersonStore((s) => s.setInteractiveTarget);
   const exitWalkthrough = useFirstPersonStore((s) => s.exitWalkthrough);
 
   const devices = useELVStore((s) => s.devices);
   const setSelectedDeviceId = useELVStore((s) => s.setSelectedDeviceId);
+  const setActiveViewMode = useELVStore((s) => s.setActiveViewMode);
   const isExploded = useBuildingStore((s) => s.isExploded);
 
-  // Movement keys state
-  const keys = useRef<{ [key: string]: boolean }>({});
+  const keys = useRef<Record<string, boolean>>({});
   const isPointerLocked = useRef(false);
-
-  // Camera angles
   const yaw = useRef(0);
   const pitch = useRef(0);
-  const playerLightGroupRef = useRef<THREE.Group>(null);
+  const lastTelemetrySyncRef = useRef(0);
 
-  // Player position vector in local floor space
-  const localPos = useRef(new THREE.Vector3(playerPosition[0], playerPosition[1], playerPosition[2]));
+  const floorDevices = useMemo(
+    () => devices.filter((d) => d.floorId === playerFloorId),
+    [devices, playerFloorId]
+  );
 
-  // Sync when playerPosition in store changes externally (e.g. floor switch or teleport)
+  // Sync ref when teleported or switched floors
   useEffect(() => {
-    localPos.current.set(playerPosition[0], playerPosition[1], playerPosition[2]);
-  }, [playerPosition[0], playerPosition[1], playerPosition[2], playerFloorId]);
+    playerTransformRef.current.x = playerPosition[0];
+    playerTransformRef.current.y = playerPosition[1];
+    playerTransformRef.current.z = playerPosition[2];
+  }, [playerPosition, playerFloorId]);
 
-  const targetFloor = FLOORS_DATA.find((f) => f.id === playerFloorId) || FLOORS_DATA[3];
-  const floorElevation = isExploded
-    ? (FLOORS_DATA.findIndex((f) => f.id === playerFloorId) || 0) * 12
-    : targetFloor.baseElevation;
+  const floorIdx = FLOORS_DATA.findIndex((f) => f.id === playerFloorId);
+  const targetFloor = FLOORS_DATA[floorIdx] || FLOORS_DATA[3];
+  const floorElevation = isExploded ? Math.max(0, floorIdx) * 12 : targetFloor.baseElevation;
 
   useEffect(() => {
     if (!isWalkthroughActive) return;
@@ -48,19 +59,19 @@ export const FirstPersonController: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       keys.current[e.code] = true;
 
-      // Handle 'E' key for interaction
       if (e.code === 'KeyE') {
-        const targetDev = useFirstPersonStore.getState().interactiveTargetDevice;
-        if (targetDev) {
-          setSelectedDeviceId(targetDev.id);
+        const fp = useFirstPersonStore.getState();
+        if (fp.interactiveTargetType === 'control_room_desk') {
+          if (document.pointerLockElement) document.exitPointerLock();
+          exitWalkthrough();
+          setActiveViewMode('control_room');
+        } else if (fp.interactiveTargetDevice) {
+          setSelectedDeviceId(fp.interactiveTargetDevice.id);
         }
       }
 
-      // Escape to release or exit
-      if (e.code === 'Escape') {
-        if (document.pointerLockElement) {
-          document.exitPointerLock();
-        }
+      if (e.code === 'Escape' && document.pointerLockElement) {
+        document.exitPointerLock();
       }
     };
 
@@ -72,11 +83,12 @@ export const FirstPersonController: React.FC = () => {
       if (!isPointerLocked.current) return;
       const sensitivity = 0.0022;
       yaw.current -= e.movementX * sensitivity;
-      pitch.current -= e.movementY * sensitivity;
-
-      // Clamp pitch to prevent somersaults
-      const maxPitch = Math.PI / 2 - 0.05;
-      pitch.current = Math.max(-maxPitch, Math.min(maxPitch, pitch.current));
+      pitch.current = Math.max(
+        -Math.PI / 2 + 0.05,
+        Math.min(Math.PI / 2 - 0.05, pitch.current - e.movementY * sensitivity)
+      );
+      playerTransformRef.current.yaw = yaw.current;
+      invalidate();
     };
 
     const handlePointerLockChange = () => {
@@ -105,97 +117,72 @@ export const FirstPersonController: React.FC = () => {
         document.exitPointerLock();
       }
     };
-  }, [isWalkthroughActive, gl.domElement, setSelectedDeviceId]);
+  }, [isWalkthroughActive, gl.domElement, setSelectedDeviceId, setActiveViewMode, exitWalkthrough, invalidate]);
 
-  // Frame tick: update movement, collision against floor bounds & check nearest device
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (!isWalkthroughActive) return;
 
-    const dt = Math.min(delta, 0.1);
-    const speed = keys.current['ShiftLeft'] || keys.current['ShiftRight'] ? 8.5 : 4.5;
+    const dt = Math.min(delta, 0.08);
+    const speed = keys.current['ShiftLeft'] || keys.current['ShiftRight'] ? 9.0 : 4.8;
 
-    // Calculate forward & right directions based on yaw
-    const forward = new THREE.Vector3(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
-    const right = new THREE.Vector3(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
+    _forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
+    _right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
+    _moveDir.set(0, 0, 0);
 
-    const moveDir = new THREE.Vector3(0, 0, 0);
-    if (keys.current['KeyW'] || keys.current['ArrowUp']) moveDir.add(forward);
-    if (keys.current['KeyS'] || keys.current['ArrowDown']) moveDir.sub(forward);
-    if (keys.current['KeyD'] || keys.current['ArrowRight']) moveDir.add(right);
-    if (keys.current['KeyA'] || keys.current['ArrowLeft']) moveDir.sub(right);
+    if (keys.current['KeyW'] || keys.current['ArrowUp']) _moveDir.add(_forward);
+    if (keys.current['KeyS'] || keys.current['ArrowDown']) _moveDir.sub(_forward);
+    if (keys.current['KeyD'] || keys.current['ArrowRight']) _moveDir.add(_right);
+    if (keys.current['KeyA'] || keys.current['ArrowLeft']) _moveDir.sub(_right);
 
-    if (moveDir.lengthSq() > 0) {
-      moveDir.normalize();
-      const nextX = localPos.current.x + moveDir.x * speed * dt;
-      const nextZ = localPos.current.z + moveDir.z * speed * dt;
+    const pos = playerTransformRef.current;
 
-      // Floor boundaries collision check
+    if (_moveDir.lengthSq() > 0) {
+      _moveDir.normalize();
+      const nextX = pos.x + _moveDir.x * speed * dt;
+      const nextZ = pos.z + _moveDir.z * speed * dt;
+
       const halfW = targetFloor.dimensions.width / 2 - 1.2;
       const halfL = targetFloor.dimensions.length / 2 - 1.2;
 
-      if (Math.abs(nextX) < halfW) localPos.current.x = nextX;
-      if (Math.abs(nextZ) < halfL) localPos.current.z = nextZ;
-
-      setPlayerPosition([localPos.current.x, 1.7, localPos.current.z]);
+      if (Math.abs(nextX) < halfW) pos.x = nextX;
+      if (Math.abs(nextZ) < halfL) pos.z = nextZ;
     }
 
-    // Update camera position and orientation in world space
-    camera.position.set(
-      localPos.current.x,
-      floorElevation + 1.7, // Eye level 1.7m above floor
-      localPos.current.z
-    );
-
-    // Apply rotation
+    camera.position.set(pos.x, floorElevation + 1.7, pos.z);
     camera.rotation.order = 'YXZ';
     camera.rotation.y = yaw.current;
     camera.rotation.x = pitch.current;
     camera.rotation.z = 0;
 
-    // Check device proximity (< 3.0 meters)
-    const floorDevs = devices.filter((d) => d.floorId === playerFloorId);
-    let nearestDev = null;
-    let nearestDist = 3.2;
+    // Throttled HUD & minimap telemetry sync (~6 Hz)
+    const elapsed = state.clock.elapsedTime;
+    if (elapsed - lastTelemetrySyncRef.current > 0.16) {
+      lastTelemetrySyncRef.current = elapsed;
+      syncPlayerTelemetry([pos.x, 1.7, pos.z]);
 
-    for (const dev of floorDevs) {
-      const dist = Math.hypot(
-        localPos.current.x - dev.position.x,
-        localPos.current.z - dev.position.z
-      );
-      if (dist < nearestDist) {
-        nearestDist = dist;
-        nearestDev = dev;
+      // Check CCR main BMS workstation proximity on Mezzanine
+      if (playerFloorId === 'l2_mezzanine') {
+        const ccrDist = Math.hypot(pos.x - CCR_WORKSTATION_POS[0], pos.z - CCR_WORKSTATION_POS[2]);
+        if (ccrDist < 3.6) {
+          setInteractiveTarget('control_room_desk', null);
+          return;
+        }
       }
-    }
 
-    setInteractiveTargetDevice(nearestDev);
-
-    // Update player lantern light position
-    if (playerLightGroupRef.current) {
-      playerLightGroupRef.current.position.set(
-        localPos.current.x,
-        floorElevation + 1.8,
-        localPos.current.z
-      );
+      // Check nearest ELV device on current floor
+      let nearestDev: ELVDeviceData | null = null;
+      let nearestDist = 3.4;
+      for (let i = 0; i < floorDevices.length; i++) {
+        const dev = floorDevices[i];
+        const dist = Math.hypot(pos.x - dev.position.x, pos.z - dev.position.z);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearestDev = dev;
+        }
+      }
+      setInteractiveTarget(nearestDev ? 'device' : null, nearestDev);
     }
   });
 
-  return (
-    <group ref={playerLightGroupRef}>
-      {/* 360-degree Player Ambient Eye Lantern */}
-      <pointLight color="#ffffff" intensity={3.5} distance={26} decay={1.1} />
-      {/* Soft Forward Hallway Fill */}
-      <pointLight
-        position={[
-          -Math.sin(yaw.current) * 2.5,
-          0,
-          -Math.cos(yaw.current) * 2.5,
-        ]}
-        color="#f0f9ff"
-        intensity={2.8}
-        distance={32}
-        decay={1.1}
-      />
-    </group>
-  );
+  return null;
 };

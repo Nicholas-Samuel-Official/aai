@@ -22,11 +22,11 @@ export const GridReference: React.FC = () => {
       <Grid
         args={[160, 160]}
         cellSize={2}
-        cellThickness={0.8}
-        cellColor="#0f2b48"
+        cellThickness={0.7}
+        cellColor="#CBD5E1"
         sectionSize={10}
-        sectionThickness={1.4}
-        sectionColor="#00e5ff"
+        sectionThickness={1.2}
+        sectionColor="#94A3B8"
         fadeDistance={140}
         fadeStrength={1.5}
         infiniteGrid

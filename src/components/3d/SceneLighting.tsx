@@ -1,41 +1,34 @@
 import React from 'react';
+import { useGraphicsStore, GRAPHICS_PRESETS } from '../../store/useGraphicsStore';
 
 export const SceneLighting: React.FC = () => {
+  const quality = useGraphicsStore((s) => s.quality);
+  const preset = GRAPHICS_PRESETS[quality];
+
   return (
     <>
-      {/* Engineering Scene Depth Fog - relaxed to prevent obscuring interior pathways */}
-      <fog attach="fog" args={['#080c14', 180, 550]} />
+      {/* Clean daylight depth fog matching light architectural viewport */}
+      <fog attach="fog" args={['#E6ECF4', 210, 520]} />
 
-      {/* High-Clarity Daylight Balanced Ambient Light */}
-      <ambientLight intensity={1.6} color="#e2e8f0" />
+      {/* Balanced ambient & hemisphere illumination (zero extra point lights) */}
+      <ambientLight intensity={1.35} color="#ffffff" />
+      <hemisphereLight args={['#ffffff', '#94a3b8', 1.0]} />
 
-      {/* Primary Key Light (Overhead Terminal Sun Angle) */}
+      {/* Single Primary Directional Light with quality-scaled shadow map */}
       <directionalLight
-        position={[45, 90, 50]}
-        intensity={1.8}
+        position={[50, 85, 55]}
+        intensity={1.65}
         color="#ffffff"
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-        shadow-camera-far={250}
-        shadow-camera-left={-70}
-        shadow-camera-right={70}
-        shadow-camera-top={70}
-        shadow-camera-bottom={-70}
-        shadow-bias={-0.0001}
+        castShadow={preset.shadows}
+        shadow-mapSize-width={preset.shadowMapSize}
+        shadow-mapSize-height={preset.shadowMapSize}
+        shadow-camera-far={220}
+        shadow-camera-left={-60}
+        shadow-camera-right={60}
+        shadow-camera-top={60}
+        shadow-camera-bottom={-60}
+        shadow-bias={-0.0002}
       />
-
-      {/* Secondary Fill Light from Opposite Elevation */}
-      <directionalLight position={[-50, 70, -45]} intensity={1.3} color="#f1f5f9" />
-
-      {/* Cyan Rim Light for BIM Architectural Edge Definition */}
-      <directionalLight position={[-60, 40, -50]} intensity={1.0} color="#00f2fe" />
-
-      {/* Soft Upward Ground Bounce Fill */}
-      <directionalLight position={[0, -30, 0]} intensity={0.6} color="#38bdf8" />
-
-      {/* Natural Terminal Sky/Ground Gradient Light */}
-      <hemisphereLight args={['#ffffff', '#1e293b', 1.2]} />
     </>
   );
 };
