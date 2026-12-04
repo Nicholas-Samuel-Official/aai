@@ -35,23 +35,25 @@ export const Floor3DLabel: React.FC<Floor3DLabelProps> = React.memo(({
           onMouseLeave={onPointerOut}
           className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer text-left shadow-md whitespace-nowrap border ${
             isSelected
-              ? 'bg-[#2563EB] border-[#1D4ED8] text-white'
+              ? 'bg-[#13294B] border-[#EAB308] text-[#FBF9F5]'
               : isHovered
-              ? 'bg-white border-[#2563EB] text-[#172033]'
-              : 'bg-white/95 border-[#D8DEE8] text-[#172033] hover:border-[#2563EB]'
+              ? 'bg-[#FBF9F5] border-[#13294B] text-[#172235]'
+              : 'bg-[#FBF9F5]/95 border-[#DDD5C5] text-[#172235] hover:border-[#13294B]'
           }`}
         >
           <span
-            className={`flex items-center justify-center w-5 h-5 rounded text-[11px] font-bold ${
-              isSelected ? 'bg-white text-[#2563EB]' : 'bg-[#EFF6FF] text-[#2563EB]'
+            className={`flex items-center justify-center w-5 h-5 rounded text-[11px] font-display font-bold ${
+              isSelected ? 'bg-[#EAB308] text-[#13294B]' : 'bg-[#13294B] text-[#FBF9F5]'
             }`}
           >
-            {floor.levelNumber}
+            L{floor.levelNumber}
           </span>
           <div className="flex flex-col">
-            <span className="text-[11px] font-bold leading-tight">{floor.name}</span>
-            <span className={`text-[9px] ${isSelected ? 'text-blue-100' : 'text-[#64748B]'}`}>
-              {deviceCount} sensors
+            <span className="text-xs font-display font-bold leading-tight uppercase tracking-wide">
+              {floor.name}
+            </span>
+            <span className={`text-[10px] font-mono ${isSelected ? 'text-[#FDE68A]' : 'text-[#526075]'}`}>
+              {deviceCount} pts
             </span>
           </div>
         </button>

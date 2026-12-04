@@ -4,12 +4,13 @@ import { useBuildingStore } from '../../store/useBuildingStore';
 
 export const GridReference: React.FC = () => {
   const showGrid = useBuildingStore((s) => s.showGrid);
+  const isExteriorView = useBuildingStore((s) => s.isExteriorView);
 
-  if (!showGrid) {
+  if (!showGrid || isExteriorView) {
     return (
-      <GizmoHelper alignment="bottom-right" margin={[80, 80]}>
+      <GizmoHelper alignment="bottom-right" margin={[72, 72]}>
         <GizmoViewport
-          axisColors={['#ef4444', '#10b981', '#3b82f6']}
+          axisColors={['#dc2626', '#15803d', '#13294b']}
           labelColor="#ffffff"
         />
       </GizmoHelper>
@@ -17,42 +18,22 @@ export const GridReference: React.FC = () => {
   }
 
   return (
-    <group position={[0, -0.6, 0]}>
-      {/* High-tech Engineering Ground Grid */}
+    <group position={[0, -0.45, 0]}>
       <Grid
-        args={[160, 160]}
+        args={[120, 120]}
         cellSize={2}
-        cellThickness={0.7}
+        cellThickness={0.65}
         cellColor="#CBD5E1"
         sectionSize={10}
-        sectionThickness={1.2}
+        sectionThickness={1.1}
         sectionColor="#94A3B8"
-        fadeDistance={140}
-        fadeStrength={1.5}
-        infiniteGrid
+        fadeDistance={120}
+        fadeStrength={1.6}
       />
 
-      {/* Axis Compass & Terminal Survey Coordinates Reference */}
-      <group position={[0, -0.05, 0]}>
-        {/* Cardinal North Indicator (Airfield Apron Direction) */}
-        <group position={[0, 0, -45]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}>
-            <coneGeometry args={[1.5, 4, 3]} />
-            <meshBasicMaterial color="#00f2fe" wireframe />
-          </mesh>
-        </group>
-
-        {/* Airport Apron Ground Shadow Catcher */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <planeGeometry args={[200, 200]} />
-          <shadowMaterial opacity={0.4} />
-        </mesh>
-      </group>
-
-      {/* 3D Axis Gizmo in bottom right of viewport */}
-      <GizmoHelper alignment="bottom-right" margin={[80, 80]}>
+      <GizmoHelper alignment="bottom-right" margin={[72, 72]}>
         <GizmoViewport
-          axisColors={['#ef4444', '#10b981', '#3b82f6']}
+          axisColors={['#dc2626', '#15803d', '#13294b']}
           labelColor="#ffffff"
         />
       </GizmoHelper>

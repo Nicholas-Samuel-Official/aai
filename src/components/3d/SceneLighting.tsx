@@ -7,26 +7,26 @@ export const SceneLighting: React.FC = () => {
 
   return (
     <>
-      {/* Clean daylight depth fog matching light architectural viewport */}
-      <fog attach="fog" args={['#E6ECF4', 210, 520]} />
+      {/* Soft horizon atmospheric haze blending airport ground into warm sky */}
+      <fog attach="fog" args={['#EBF1F6', 235, 580]} />
 
-      {/* Balanced ambient & hemisphere illumination (zero extra point lights) */}
-      <ambientLight intensity={1.35} color="#ffffff" />
-      <hemisphereLight args={['#ffffff', '#94a3b8', 1.0]} />
+      {/* Warm daylight ambient & sky-earth hemisphere fill */}
+      <ambientLight intensity={1.15} color="#FFFBF2" />
+      <hemisphereLight args={['#E0F2FE', '#D6CEBE', 1.05]} />
 
-      {/* Single Primary Directional Light with quality-scaled shadow map */}
+      {/* Warm afternoon sun directional light */}
       <directionalLight
-        position={[50, 85, 55]}
-        intensity={1.65}
-        color="#ffffff"
+        position={[68, 95, 62]}
+        intensity={1.75}
+        color="#FFF7E8"
         castShadow={preset.shadows}
         shadow-mapSize-width={preset.shadowMapSize}
         shadow-mapSize-height={preset.shadowMapSize}
-        shadow-camera-far={220}
-        shadow-camera-left={-60}
-        shadow-camera-right={60}
-        shadow-camera-top={60}
-        shadow-camera-bottom={-60}
+        shadow-camera-far={260}
+        shadow-camera-left={-75}
+        shadow-camera-right={75}
+        shadow-camera-top={75}
+        shadow-camera-bottom={-75}
         shadow-bias={-0.0002}
       />
     </>

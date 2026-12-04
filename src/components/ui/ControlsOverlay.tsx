@@ -47,9 +47,9 @@ export const ControlsOverlay: React.FC = () => {
     <div className="absolute inset-0 pointer-events-none p-3.5 flex flex-col justify-between z-10 select-none">
       {/* Top Floating Bar */}
       <div className="flex items-center justify-between w-full pointer-events-auto gap-2">
-        <div className="flex items-center gap-1 p-1 bg-white/95 backdrop-blur-md border border-[#D8DEE8] rounded-lg shadow-sm">
-          <span className="text-[11px] font-semibold text-[#64748B] px-2 flex items-center gap-1">
-            <Camera className="w-3.5 h-3.5 text-[#2563EB]" /> View
+        <div className="flex items-center gap-1 p-1 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-lg shadow-sm">
+          <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#526075] px-2 flex items-center gap-1">
+            <Camera className="w-3.5 h-3.5 text-[#13294B]" /> Camera
           </span>
           {cameraPresets.map((preset) => (
             <button
@@ -57,8 +57,8 @@ export const ControlsOverlay: React.FC = () => {
               onClick={() => setCameraPreset(preset.id)}
               className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${
                 cameraPreset === preset.id
-                  ? 'bg-[#2563EB] text-white'
-                  : 'text-[#172033] hover:bg-[#F5F7FA]'
+                  ? 'bg-[#13294B] text-[#FBF9F5]'
+                  : 'text-[#172235] hover:bg-[#EFE9DD]'
               }`}
             >
               {preset.label}
@@ -66,11 +66,11 @@ export const ControlsOverlay: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-white/95 backdrop-blur-md border border-[#D8DEE8] rounded-lg shadow-sm">
+        <div className="flex items-center gap-1 p-1 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-lg shadow-sm">
           <button
             onClick={toggleGrid}
             className={`p-1.5 rounded cursor-pointer ${
-              showGrid ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
+              showGrid ? 'bg-[#13294B] text-[#EAB308]' : 'text-[#526075] hover:bg-[#EFE9DD]'
             }`}
             title="Toggle Ground Grid"
           >
@@ -79,7 +79,7 @@ export const ControlsOverlay: React.FC = () => {
           <button
             onClick={toggleLabels}
             className={`p-1.5 rounded cursor-pointer ${
-              showLabels ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
+              showLabels ? 'bg-[#13294B] text-[#EAB308]' : 'text-[#526075] hover:bg-[#EFE9DD]'
             }`}
             title="Toggle Floor Labels"
           >
@@ -88,7 +88,7 @@ export const ControlsOverlay: React.FC = () => {
           <button
             onClick={toggleColumns}
             className={`p-1.5 rounded cursor-pointer ${
-              showColumns ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
+              showColumns ? 'bg-[#13294B] text-[#EAB308]' : 'text-[#526075] hover:bg-[#EFE9DD]'
             }`}
             title="Toggle Structural Columns"
           >
@@ -97,7 +97,7 @@ export const ControlsOverlay: React.FC = () => {
           <button
             onClick={togglePartitions}
             className={`p-1.5 rounded cursor-pointer ${
-              showPartitions ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
+              showPartitions ? 'bg-[#13294B] text-[#EAB308]' : 'text-[#526075] hover:bg-[#EFE9DD]'
             }`}
             title="Toggle Interior Rooms"
           >
@@ -106,7 +106,7 @@ export const ControlsOverlay: React.FC = () => {
           <button
             onClick={toggleCeiling}
             className={`p-1.5 rounded cursor-pointer ${
-              showCeiling ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
+              showCeiling ? 'bg-[#13294B] text-[#EAB308]' : 'text-[#526075] hover:bg-[#EFE9DD]'
             }`}
             title="Toggle Ceiling"
           >
@@ -115,21 +115,21 @@ export const ControlsOverlay: React.FC = () => {
           <button
             onClick={toggleTransparentWalls}
             className={`p-1.5 rounded cursor-pointer ${
-              transparentWalls ? 'bg-[#EFF6FF] text-[#2563EB]' : 'text-[#64748B] hover:bg-[#F5F7FA]'
+              transparentWalls ? 'bg-[#13294B] text-[#EAB308]' : 'text-[#526075] hover:bg-[#EFE9DD]'
             }`}
             title="Toggle Glass Transparency"
           >
             <Eye className="w-4 h-4" />
           </button>
 
-          <div className="w-px h-4 bg-[#D8DEE8] mx-0.5" />
+          <div className="w-px h-4 bg-[#DDD5C5] mx-0.5" />
 
           <button
             onClick={toggleDebugPanel}
             className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
               showDebugPanel
-                ? 'bg-[#2563EB] text-white'
-                : 'text-[#172033] hover:bg-[#F5F7FA]'
+                ? 'bg-[#13294B] text-[#EAB308]'
+                : 'text-[#172235] hover:bg-[#EFE9DD]'
             }`}
             title="Graphics Quality & FPS"
           >
@@ -139,7 +139,7 @@ export const ControlsOverlay: React.FC = () => {
 
           <button
             onClick={() => setShowHelp((s) => !s)}
-            className="p-1.5 rounded text-[#64748B] hover:text-[#172033] hover:bg-[#F5F7FA] cursor-pointer"
+            className="p-1.5 rounded text-[#526075] hover:text-[#13294B] hover:bg-[#EFE9DD] cursor-pointer"
             title="Controls Help"
           >
             <HelpCircle className="w-4 h-4" />
@@ -148,30 +148,30 @@ export const ControlsOverlay: React.FC = () => {
       </div>
 
       {showHelp && (
-        <div className="self-center p-4 rounded-xl bg-white border border-[#D8DEE8] text-xs text-[#172033] shadow-lg pointer-events-auto max-w-sm space-y-2">
-          <div className="flex items-center justify-between font-bold">
-            <span>3D Map Controls</span>
-            <button onClick={() => setShowHelp(false)} className="text-[#64748B] cursor-pointer">✕</button>
+        <div className="self-center p-4 rounded-xl bg-[#FBF9F5] border border-[#DDD5C5] text-xs text-[#172235] shadow-lg pointer-events-auto max-w-sm space-y-2">
+          <div className="flex items-center justify-between font-display font-bold text-sm uppercase tracking-wide text-[#13294B]">
+            <span>3D Terminal Controls</span>
+            <button onClick={() => setShowHelp(false)} className="text-[#526075] cursor-pointer">✕</button>
           </div>
-          <div className="space-y-1 text-[#64748B]">
-            <div><strong className="text-[#172033]">Rotate:</strong> Left-click + Drag</div>
-            <div><strong className="text-[#172033]">Pan:</strong> Right-click + Drag</div>
-            <div><strong className="text-[#172033]">Zoom:</strong> Mouse Scroll</div>
-            <div><strong className="text-[#172033]">Inspect:</strong> Click any floor or sensor</div>
+          <div className="space-y-1 text-[#526075]">
+            <div><strong className="text-[#172235]">Rotate:</strong> Left-click + Drag</div>
+            <div><strong className="text-[#172235]">Pan:</strong> Right-click + Drag</div>
+            <div><strong className="text-[#172235]">Zoom:</strong> Mouse Scroll</div>
+            <div><strong className="text-[#172235]">Inspect:</strong> Click any floor or sensor</div>
           </div>
         </div>
       )}
 
       <GraphicsDebugPanel />
 
-      {/* Clean Light Color Legend */}
-      <div className="pointer-events-auto self-start bg-white/95 backdrop-blur-md border border-[#D8DEE8] rounded-xl px-3.5 py-2.5 shadow-sm text-[11px]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#172033] font-medium">
+      {/* Clean Wayfinding Color Legend */}
+      <div className="pointer-events-auto self-start bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-xl px-3.5 py-2.5 shadow-sm text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#172235] font-medium">
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Fire Sensors</span>
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" /> VESDA Pipes</span>
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#eab308]" /> Voice Speakers</span>
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" /> Cameras</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" /> Door Readers</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#13294B]" /> Door Readers</span>
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" /> Climate Sensors</span>
         </div>
       </div>

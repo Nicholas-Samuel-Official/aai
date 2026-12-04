@@ -11,13 +11,14 @@ export const CameraController: React.FC = () => {
   const controlsRef = useRef<OrbitControlsImpl>(null);
 
   const selectedFloorId = useBuildingStore((s) => s.selectedFloorId);
+  const isExteriorView = useBuildingStore((s) => s.isExteriorView);
   const isExploded = useBuildingStore((s) => s.isExploded);
   const explosionMultiplier = useBuildingStore((s) => s.explosionMultiplier);
   const cameraPreset = useBuildingStore((s) => s.cameraPreset);
   const autoRotate = useBuildingStore((s) => s.autoRotate);
 
-  const targetCamPos = useRef(new THREE.Vector3(55, 45, 65));
-  const targetLookAt = useRef(new THREE.Vector3(0, 12, 0));
+  const targetCamPos = useRef(new THREE.Vector3(52, 23, 72));
+  const targetLookAt = useRef(new THREE.Vector3(4, 14, -4));
   const isTransitioning = useRef(true);
 
   useEffect(() => {
@@ -33,10 +34,16 @@ export const CameraController: React.FC = () => {
           : floor.baseElevation + floor.height / 2;
 
         targetLookAt.current.set(0, floorY, 0);
-        const dist = Math.max(floor.dimensions.width, floor.dimensions.length) * 1.35;
-        targetCamPos.current.set(dist * 0.85, floorY + 14, dist * 0.95);
+        const dist = Math.max(floor.dimensions.width, floor.dimensions.length) * 1.25;
+        targetCamPos.current.set(dist * 0.8, floorY + 13, dist * 0.9);
         return;
       }
+    }
+
+    if (isExteriorView && cameraPreset === 'exterior') {
+      targetLookAt.current.set(5, 13, -4);
+      targetCamPos.current.set(52, 23, 72);
+      return;
     }
 
     const centerY = isExploded ? ((FLOORS_DATA.length - 1) * 12 * explosionMultiplier) / 2 : 12;
@@ -44,23 +51,27 @@ export const CameraController: React.FC = () => {
     const zoomScale = isExploded ? 1.35 : 1.0;
 
     switch (cameraPreset) {
+      case 'exterior':
+        targetLookAt.current.set(5, 13, -4);
+        targetCamPos.current.set(52, 23, 72);
+        break;
       case 'iso':
-        targetCamPos.current.set(55 * zoomScale, (42 + centerY * 0.5) * zoomScale, 65 * zoomScale);
+        targetCamPos.current.set(48 * zoomScale, (36 + centerY * 0.45) * zoomScale, 58 * zoomScale);
         break;
       case 'top':
         targetCamPos.current.set(0.01, 95 * zoomScale, 0);
         break;
       case 'front':
-        targetCamPos.current.set(0, (22 + centerY) * zoomScale, 75 * zoomScale);
+        targetCamPos.current.set(0, (20 + centerY) * zoomScale, 72 * zoomScale);
         break;
       case 'side':
-        targetCamPos.current.set(85 * zoomScale, (22 + centerY) * zoomScale, 0);
+        targetCamPos.current.set(82 * zoomScale, (20 + centerY) * zoomScale, 0);
         break;
       case 'focus':
-        targetCamPos.current.set(40, centerY + 10, 45);
+        targetCamPos.current.set(38, centerY + 10, 44);
         break;
     }
-  }, [selectedFloorId, isExploded, explosionMultiplier, cameraPreset, invalidate]);
+  }, [selectedFloorId, isExteriorView, isExploded, explosionMultiplier, cameraPreset, invalidate]);
 
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
@@ -91,9 +102,9 @@ export const CameraController: React.FC = () => {
       panSpeed={0.8}
       minDistance={10}
       maxDistance={240}
-      maxPolarAngle={Math.PI / 2 + 0.05}
+      maxPolarAngle={Math.PI / 2 - 0.02}
       autoRotate={autoRotate}
-      autoRotateSpeed={0.8}
+      autoRotateSpeed={0.6}
       onChange={() => invalidate()}
       makeDefault
     />

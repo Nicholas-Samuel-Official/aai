@@ -139,7 +139,7 @@ export const useELVStore = create<ELVStoreState>()(
       },
 
       fireAlarmConfig: DEFAULT_FIRE_ALARM_CONFIG,
-      activeViewMode: 'dashboard',
+      activeViewMode: 'location_view',
       testSensorsSubTab: 'fire_sensors',
       simulationSubTab: 'scenarios',
 

@@ -33,13 +33,13 @@ export const FloorPathwayLighting: React.FC<FloorPathwayLightingProps> = React.m
   const theme = useMemo(() => {
     switch (floor.id) {
       case 'l0_basement':
-        return { glow: '#eab308', runner: '#1e293b', accent: '#f59e0b' };
+        return { glow: '#eab308', runner: '#334155', accent: '#f59e0b' };
       case 'l4_cip_lounge':
-        return { glow: '#f59e0b', runner: '#292218', accent: '#fbbf24' };
+        return { glow: '#f59e0b', runner: '#9C7A49', accent: '#fbbf24' };
       case 'l2_mezzanine':
-        return { glow: '#00f2fe', runner: '#0c1a2e', accent: '#38bdf8' };
+        return { glow: '#eab308', runner: '#13294B', accent: '#fbbf24' };
       default:
-        return { glow: '#00f2fe', runner: '#0f172a', accent: '#38bdf8' };
+        return { glow: '#FFFBEB', runner: '#C8B9A0', accent: '#D97706' };
     }
   }, [floor.id]);
 

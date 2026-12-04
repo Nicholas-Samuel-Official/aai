@@ -1,34 +1,114 @@
 @import "tailwindcss";
 
 @layer base {
+  :root {
+    --font-display: 'Barlow Condensed', 'Source Sans 3', system-ui, sans-serif;
+    --font-body: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+    --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --airport-navy: #13294B;
+    --airport-navy-deep: #0D1E38;
+    --airport-gold: #EAB308;
+    --airport-amber: #D97706;
+    --airport-cream: #FBF9F5;
+    --airport-travertine: #F3EFE6;
+    --airport-sand-border: #DDD5C5;
+    --airport-ink: #172235;
+    --airport-slate: #526075;
+  }
+
   body {
     margin: 0;
     padding: 0;
-    background-color: #F5F7FA;
-    color: #172033;
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #F6F2EA;
+    color: #172235;
+    font-family: var(--font-body);
   }
 
-  code, kbd, samp, pre {
-    font-family: 'JetBrains Mono', monospace;
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.015em;
+  }
+
+  code, kbd, samp, pre, .font-mono {
+    font-family: var(--font-code);
   }
 }
 
-/* Clean light industrial scrollbars */
+/* Warm architectural scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EEF2F6;
+  background: #EFE9DD;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C8BDA8;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #9E917B;
+}
+
+/* Smooth animated flight paths for the 2D airport horizon backdrop */
+@keyframes flight-glide-east {
+  0% {
+    transform: translateX(-140px) translateY(18px) rotate(-5deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(calc(100vw + 160px)) translateY(-38px) rotate(-7deg);
+    opacity: 0;
+  }
+}
+
+@keyframes flight-glide-west {
+  0% {
+    transform: translateX(calc(100vw + 140px)) translateY(-10px) scaleX(-1) rotate(-3deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(-160px) translateY(22px) scaleX(-1) rotate(-1deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cloud-drift-slow {
+  0% {
+    transform: translateX(-60px);
+  }
+  50% {
+    transform: translateX(40px);
+  }
+  100% {
+    transform: translateX(-60px);
+  }
+}
+
+.animate-flight-east {
+  animation: flight-glide-east 26s linear infinite;
+}
+
+.animate-flight-west {
+  animation: flight-glide-west 38s linear infinite;
+}
+
+.animate-cloud-drift {
+  animation: cloud-drift-slow 32s ease-in-out infinite;
 }

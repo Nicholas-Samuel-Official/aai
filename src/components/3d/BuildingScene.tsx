@@ -5,6 +5,9 @@ import { BuildingModel } from './BuildingModel';
 import { GridReference } from './GridReference';
 import { CameraController } from './CameraController';
 import { RenderLoopController } from './RenderLoopController';
+import { AirportSkyAndGround } from './AirportSkyAndGround';
+import { AirportExterior3D } from './AirportExterior3D';
+import { AirportFlights3D } from './AirportFlights3D';
 import { FirstPersonController } from '../firstperson/FirstPersonController';
 import { useBuildingStore } from '../../store/useBuildingStore';
 import { useELVStore } from '../../store/useELVStore';
@@ -12,7 +15,10 @@ import { useFirstPersonStore } from '../../store/useFirstPersonStore';
 import { useGraphicsStore, GRAPHICS_PRESETS } from '../../store/useGraphicsStore';
 
 export const BuildingScene: React.FC = () => {
+  const isExteriorView = useBuildingStore((s) => s.isExteriorView);
+  const showFlights = useBuildingStore((s) => s.showFlights);
   const setSelectedFloorId = useBuildingStore((s) => s.setSelectedFloorId);
+  const enterTerminalInterior = useBuildingStore((s) => s.enterTerminalInterior);
   const setSelectedDeviceId = useELVStore((s) => s.setSelectedDeviceId);
   const isPlacementMode = useELVStore((s) => s.isPlacementMode);
   const isWalkthroughActive = useFirstPersonStore((s) => s.isWalkthroughActive);
@@ -21,12 +27,12 @@ export const BuildingScene: React.FC = () => {
   const preset = GRAPHICS_PRESETS[quality];
 
   return (
-    <div className="w-full h-full relative select-none bg-[#E6ECF4]">
+    <div className="w-full h-full relative select-none bg-[#DCEBF7]">
       <Canvas
         frameloop="demand"
         dpr={preset.dpr}
         shadows={preset.shadows}
-        camera={{ position: [55, 45, 65], fov: 45, near: 0.15, far: 450 }}
+        camera={{ position: [52, 23, 72], fov: 44, near: 0.15, far: 760 }}
         gl={{
           antialias: preset.antialias,
           powerPreference: 'high-performance',
@@ -39,11 +45,20 @@ export const BuildingScene: React.FC = () => {
           }
         }}
       >
-        <color attach="background" args={['#E6ECF4']} />
+        <color attach="background" args={['#DCEBF7']} />
 
         <Suspense fallback={null}>
           <RenderLoopController />
           <SceneLighting />
+          <AirportSkyAndGround />
+          {showFlights && <AirportFlights3D />}
+
+          <AirportExterior3D
+            showShell={isExteriorView && !isWalkthroughActive}
+            showRoofOnly={isWalkthroughActive}
+            onClickTerminal={() => enterTerminalInterior(null)}
+          />
+
           <BuildingModel />
           <GridReference />
 

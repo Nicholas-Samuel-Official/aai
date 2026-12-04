@@ -73,9 +73,9 @@ export const StructuralColumns: React.FC<StructuralColumnsProps> = React.memo(({
     }
   }, [columns, height]);
 
-  const colColor = isSelected ? '#38bdf8' : isDimmed ? '#1e293b' : '#334155';
-  const capitalColor = isSelected ? '#00f2fe' : isDimmed ? '#0f172a' : '#1e293b';
-  const opacity = isDimmed ? 0.2 : 0.95;
+  const colColor = isSelected ? '#E5C158' : isDimmed ? '#CBD5E1' : '#D4A843';
+  const capitalColor = isSelected ? '#F59E0B' : isDimmed ? '#94A3B8' : '#F3EFE6';
+  const opacity = isDimmed ? 0.25 : 0.96;
 
   return (
     <group>

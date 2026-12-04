@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Menu, Radio } from 'lucide-react';
+import { Clock, Menu, PlaneTakeoff, Radio } from 'lucide-react';
 import { useSimulationStore } from '../../store/useSimulationStore';
 
 interface TopHeaderProps {
@@ -17,37 +17,46 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileNav }) => {
       ? {
           label: 'Emergency / Fire Detected',
           dot: 'bg-[#DC2626]',
-          badge: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
+          badge: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FCA5A5]',
         }
       : activeFaultCount > 0
       ? {
-          label: 'Warning',
-          dot: 'bg-[#F59E0B]',
-          badge: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+          label: 'Supervisory Warning',
+          dot: 'bg-[#D97706]',
+          badge: 'bg-[#FFFBEB] text-[#B45309] border-[#FCD34D]',
         }
       : {
-          label: 'All Systems Normal',
-          dot: 'bg-[#16A34A]',
-          badge: 'bg-[#F0FDF4] text-[#16A34A] border-[#BBF7D0]',
+          label: 'All Terminal Systems Normal',
+          dot: 'bg-[#15803D]',
+          badge: 'bg-[#F0FDF4] text-[#15803D] border-[#86EFAC]',
         };
 
   return (
-    <header className="h-16 bg-white border-b border-[#D8DEE8] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20">
+    <header className="h-16 bg-[#FBF9F5] border-b border-[#DDD5C5] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-20 relative overflow-hidden">
+      {/* Subtle architectural gold accent hairline at very top */}
+      <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#13294B] via-[#EAB308] to-[#13294B]" />
+
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onOpenMobileNav}
-          className="lg:hidden p-2 rounded-lg border border-[#D8DEE8] text-[#172033] hover:bg-[#F5F7FA] cursor-pointer"
+          className="lg:hidden p-2 rounded-lg border border-[#DDD5C5] text-[#13294B] hover:bg-[#EFE9DD] cursor-pointer"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="min-w-0">
-          <h1 className="text-base sm:text-lg font-bold text-[#172033] truncate">
-            Fire Safety Monitoring System
-          </h1>
-          <p className="text-xs text-[#64748B] truncate">
-            Chennai Airport T3 | Live Monitoring Dashboard
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#13294B] text-[#EAB308] font-display font-bold text-xs tracking-wider uppercase">
+              MAA · T3
+            </span>
+            <h1 className="font-display text-lg sm:text-xl font-bold text-[#13294B] uppercase tracking-wide truncate">
+              Chennai Airport Terminal 3 · Safety &amp; Operations
+            </h1>
+          </div>
+          <p className="text-xs text-[#526075] truncate flex items-center gap-1.5">
+            <PlaneTakeoff className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
+            <span>Interactive 3D Terminal Architecture &amp; Integrated Fire/ELV Monitoring</span>
           </p>
         </div>
       </div>
@@ -62,15 +71,15 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileNav }) => {
         </div>
 
         {/* Last Updated Time */}
-        <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] text-xs text-[#64748B]">
-          <Clock className="w-3.5 h-3.5 text-[#64748B]" />
-          <span>Updated: <strong className="text-[#172033] font-mono">{lastUpdatedAt}</strong></span>
+        <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] text-xs text-[#526075]">
+          <Clock className="w-3.5 h-3.5 text-[#13294B]" />
+          <span className="font-mono font-medium text-[#172235]">{lastUpdatedAt}</span>
         </div>
 
         {/* Simulation Mode Indicator */}
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-xs font-semibold text-[#2563EB]">
-          <Radio className="w-3.5 h-3.5" />
-          <span>{isPaused ? 'SIMULATION PAUSED' : 'SIMULATION MODE'}</span>
+        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13294B] text-xs font-mono font-semibold text-[#FDE68A]">
+          <Radio className="w-3.5 h-3.5 text-[#EAB308]" />
+          <span>{isPaused ? 'PAUSED' : 'LIVE SIM'}</span>
         </div>
       </div>
     </header>

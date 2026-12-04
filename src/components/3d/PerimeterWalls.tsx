@@ -21,9 +21,9 @@ export const PerimeterWalls: React.FC<PerimeterWallsProps> = React.memo(({
   transparent,
 }) => {
   const wallThickness = 0.22;
-  const glassColor = isSelected ? '#155e75' : isDimmed ? '#0c1626' : '#0369a1';
-  const glassOpacity = isDimmed ? 0.08 : transparent ? (isSelected ? 0.3 : 0.2) : 0.85;
-  const mullionColor = isSelected ? '#22d3ee' : isDimmed ? '#1e293b' : '#0284c7';
+  const glassColor = isSelected ? '#3B82A6' : isDimmed ? '#94A3B8' : '#5B98BD';
+  const glassOpacity = isDimmed ? 0.08 : transparent ? (isSelected ? 0.26 : 0.16) : 0.68;
+  const mullionColor = isSelected ? '#D97706' : isDimmed ? '#94A3B8' : '#13294B';
 
   const walls = useMemo(() => {
     const halfW = width / 2;

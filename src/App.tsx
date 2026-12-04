@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SidebarNav } from './components/layout/SidebarNav';
 import { TopHeader } from './components/layout/TopHeader';
+import { AirportHorizonBackdrop } from './components/layout/AirportHorizonBackdrop';
 import { DashboardPage } from './components/dashboard/DashboardPage';
 import { SensorNetworkPage } from './components/network/SensorNetworkPage';
 import { TestSensorsPage } from './components/testing/TestSensorsPage';
@@ -27,24 +28,28 @@ export function App() {
   }, [stepSimulation]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F5F7FA] text-[#172033]">
-      {/* Simple 6-Item Left Navigation Sidebar */}
+    <div className="flex h-screen w-screen overflow-hidden bg-[#F6F2EA] text-[#172235]">
+      {/* Terminal Wayfinding Sidebar */}
       <SidebarNav
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden relative">
         <TopHeader onOpenMobileNav={() => setMobileNavOpen(true)} />
 
-        <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {activeViewMode === 'dashboard' && <DashboardPage />}
-          {activeViewMode === 'sensor_network' && <SensorNetworkPage />}
-          {activeViewMode === 'test_sensors' && <TestSensorsPage />}
-          {activeViewMode === 'alarm_testing' && <AlarmTestingPage />}
-          {activeViewMode === 'location_view' && <LocationViewPage />}
-          {activeViewMode === 'settings' && <SettingsPage />}
+        <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+          {activeViewMode !== 'location_view' && <AirportHorizonBackdrop />}
+
+          <div className="relative z-10 flex-1 flex flex-col min-h-0 overflow-hidden">
+            {activeViewMode === 'location_view' && <LocationViewPage />}
+            {activeViewMode === 'dashboard' && <DashboardPage />}
+            {activeViewMode === 'sensor_network' && <SensorNetworkPage />}
+            {activeViewMode === 'test_sensors' && <TestSensorsPage />}
+            {activeViewMode === 'alarm_testing' && <AlarmTestingPage />}
+            {activeViewMode === 'settings' && <SettingsPage />}
+          </div>
         </main>
       </div>
 

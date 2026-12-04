@@ -4,7 +4,7 @@ import { ElvSubsystemId } from '../types/elv';
 import { FLOORS_DATA } from '../data/floors';
 import { INITIAL_ELV_SYSTEMS } from '../data/elvSystems';
 
-export type CameraPreset = 'iso' | 'top' | 'front' | 'side' | 'focus';
+export type CameraPreset = 'exterior' | 'iso' | 'top' | 'front' | 'side' | 'focus';
 export type NavTab = 'floors' | 'systems' | 'analytics' | 'settings';
 
 interface BuildingState {
@@ -12,6 +12,10 @@ interface BuildingState {
   selectedFloorId: FloorId | null;
   hoveredFloorId: FloorId | null;
   floorVisibility: Record<FloorId, boolean>;
+
+  // Exterior vs Interior 3D Airport mode
+  isExteriorView: boolean;
+  showFlights: boolean;
 
   // Explosion control
   isExploded: boolean;
@@ -42,6 +46,10 @@ interface BuildingState {
   setHoveredFloorId: (id: FloorId | null) => void;
   toggleFloorVisibility: (id: FloorId) => void;
   setAllFloorsVisible: (visible: boolean) => void;
+  setExteriorView: (exterior: boolean) => void;
+  enterTerminalInterior: (floorId?: FloorId | null) => void;
+  returnToExteriorAirport: () => void;
+  toggleFlights: () => void;
   toggleExploded: () => void;
   setIsExploded: (exploded: boolean) => void;
   setExplosionMultiplier: (val: number) => void;
@@ -76,11 +84,14 @@ export const useBuildingStore = create<BuildingState>((set) => ({
   hoveredFloorId: null,
   floorVisibility: initialFloorVisibility,
 
+  isExteriorView: true,
+  showFlights: true,
+
   isExploded: false,
   explosionMultiplier: 1.0,
 
   wireframeMode: false,
-  showGrid: true,
+  showGrid: false,
   showLabels: true,
   showColumns: true,
   showPartitions: true,
@@ -88,16 +99,21 @@ export const useBuildingStore = create<BuildingState>((set) => ({
   transparentWalls: true,
   autoRotate: false,
 
-  cameraPreset: 'iso',
+  cameraPreset: 'exterior',
 
   elvFilterStatus: initialElvFilters,
   searchQuery: '',
   activeNavTab: 'floors',
 
   setSelectedFloorId: (id) =>
-    set((state) => ({
-      selectedFloorId: state.selectedFloorId === id ? null : id,
-    })),
+    set((state) => {
+      const next = state.selectedFloorId === id ? null : id;
+      return {
+        selectedFloorId: next,
+        isExteriorView: next ? false : state.isExteriorView,
+        cameraPreset: next && state.cameraPreset === 'exterior' ? 'iso' : state.cameraPreset,
+      };
+    }),
 
   setHoveredFloorId: (id) => set({ hoveredFloorId: id }),
 
@@ -117,12 +133,46 @@ export const useBuildingStore = create<BuildingState>((set) => ({
       }, {} as Record<FloorId, boolean>),
     }),
 
-  toggleExploded: () =>
+  setExteriorView: (exterior) =>
     set((state) => ({
-      isExploded: !state.isExploded,
+      isExteriorView: exterior,
+      isExploded: exterior ? false : state.isExploded,
+      selectedFloorId: exterior ? null : state.selectedFloorId,
+      cameraPreset: exterior ? 'exterior' : state.cameraPreset === 'exterior' ? 'iso' : state.cameraPreset,
     })),
 
-  setIsExploded: (exploded) => set({ isExploded: exploded }),
+  enterTerminalInterior: (floorId = null) =>
+    set({
+      isExteriorView: false,
+      selectedFloorId: floorId,
+      cameraPreset: 'iso',
+    }),
+
+  returnToExteriorAirport: () =>
+    set({
+      isExteriorView: true,
+      isExploded: false,
+      selectedFloorId: null,
+      cameraPreset: 'exterior',
+    }),
+
+  toggleFlights: () => set((state) => ({ showFlights: !state.showFlights })),
+
+  toggleExploded: () =>
+    set((state) => {
+      const nextExploded = !state.isExploded;
+      return {
+        isExploded: nextExploded,
+        isExteriorView: nextExploded ? false : state.isExteriorView,
+        cameraPreset: nextExploded && state.cameraPreset === 'exterior' ? 'iso' : state.cameraPreset,
+      };
+    }),
+
+  setIsExploded: (exploded) =>
+    set((state) => ({
+      isExploded: exploded,
+      isExteriorView: exploded ? false : state.isExteriorView,
+    })),
 
   setExplosionMultiplier: (val) => set({ explosionMultiplier: val }),
 
@@ -135,7 +185,11 @@ export const useBuildingStore = create<BuildingState>((set) => ({
   toggleTransparentWalls: () => set((state) => ({ transparentWalls: !state.transparentWalls })),
   toggleAutoRotate: () => set((state) => ({ autoRotate: !state.autoRotate })),
 
-  setCameraPreset: (preset) => set({ cameraPreset: preset }),
+  setCameraPreset: (preset) =>
+    set((state) => ({
+      cameraPreset: preset,
+      isExteriorView: preset === 'exterior' ? true : state.isExteriorView,
+    })),
 
   toggleElvFilter: (id) =>
     set((state) => ({
@@ -160,10 +214,11 @@ export const useBuildingStore = create<BuildingState>((set) => ({
     set({
       selectedFloorId: null,
       hoveredFloorId: null,
+      isExteriorView: true,
       isExploded: false,
-      cameraPreset: 'iso',
+      cameraPreset: 'exterior',
       wireframeMode: false,
-      showGrid: true,
+      showGrid: false,
       showLabels: true,
       autoRotate: false,
     }),

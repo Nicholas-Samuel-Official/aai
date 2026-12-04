@@ -4,6 +4,7 @@ import { livePerfTelemetryRef, useGraphicsStore } from '../../store/useGraphicsS
 import { useBuildingStore } from '../../store/useBuildingStore';
 import { useFirstPersonStore } from '../../store/useFirstPersonStore';
 import { useSimulationStore } from '../../store/useSimulationStore';
+import { useELVStore } from '../../store/useELVStore';
 
 /**
  * Demand-based rendering coordinator + lightweight FPS & WebGL telemetry monitor.
@@ -15,8 +16,11 @@ export const RenderLoopController: React.FC = () => {
 
   const demandRendering = useGraphicsStore((s) => s.demandRendering);
   const autoRotate = useBuildingStore((s) => s.autoRotate);
+  const isExteriorView = useBuildingStore((s) => s.isExteriorView);
+  const showFlights = useBuildingStore((s) => s.showFlights);
   const isWalkthroughActive = useFirstPersonStore((s) => s.isWalkthroughActive);
   const activeAlarmCount = useSimulationStore((s) => s.activeAlarmCount);
+  const selectedDeviceId = useELVStore((s) => s.selectedDeviceId);
 
   const frameCountRef = useRef(0);
   const lastSampleTimeRef = useRef(performance.now());
@@ -41,6 +45,8 @@ export const RenderLoopController: React.FC = () => {
   }, [
     invalidate,
     selectedFloorId,
+    isExteriorView,
+    showFlights,
     isExploded,
     explosionMultiplier,
     floorVisibility,
@@ -53,9 +59,11 @@ export const RenderLoopController: React.FC = () => {
     cameraPreset,
     simTick,
     activeAlarmCount,
+    selectedDeviceId,
   ]);
 
-  const needsContinuous = !demandRendering || isWalkthroughActive || autoRotate || activeAlarmCount > 0;
+  const needsContinuous =
+    !demandRendering || isWalkthroughActive || autoRotate || activeAlarmCount > 0 || showFlights || Boolean(selectedDeviceId);
 
   useFrame(() => {
     if (needsContinuous) {

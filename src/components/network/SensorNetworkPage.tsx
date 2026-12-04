@@ -57,7 +57,7 @@ const STATUS_STYLE: Record<
   disconnected: {
     stroke: '#94A3B8',
     badgeBg: 'bg-[#F1F5F9]',
-    badgeText: 'text-[#64748B]',
+    badgeText: 'text-[#526075]',
     border: 'border-[#CBD5E1]',
     label: 'Disconnected',
   },
@@ -238,40 +238,40 @@ export const SensorNetworkPage: React.FC = () => {
     : 'normal';
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-[#F5F7FA]">
+    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-transparent">
       {/* Header & Filters */}
-      <div className="bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
-            <Network className="w-5 h-5 text-[#2563EB]" />
+          <h2 className="text-lg font-bold text-[#172235] flex items-center gap-2">
+            <Network className="w-5 h-5 text-[#13294B]" />
             Sensor Network &amp; System Connections
           </h2>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <p className="text-sm text-[#526075] mt-0.5">
             Visual connection map showing how field sensors report through controllers and the Fire Alarm System to the Control Room.
           </p>
         </div>
 
         {/* Status Legend */}
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
-          <span className="flex items-center gap-1.5 text-[#172033]">
+          <span className="flex items-center gap-1.5 text-[#172235]">
             <span className="w-3 h-3 rounded-full bg-[#16A34A]" /> Connected &amp; Normal
           </span>
-          <span className="flex items-center gap-1.5 text-[#172033]">
+          <span className="flex items-center gap-1.5 text-[#172235]">
             <span className="w-3 h-3 rounded-full bg-[#F59E0B]" /> Warning
           </span>
-          <span className="flex items-center gap-1.5 text-[#172033]">
+          <span className="flex items-center gap-1.5 text-[#172235]">
             <span className="w-3 h-3 rounded-full bg-[#DC2626]" /> Critical / Alarm
           </span>
-          <span className="flex items-center gap-1.5 text-[#172033]">
+          <span className="flex items-center gap-1.5 text-[#172235]">
             <span className="w-3 h-3 rounded-full bg-[#94A3B8]" /> Disconnected
           </span>
         </div>
       </div>
 
       {/* Filter Controls */}
-      <div className="bg-white rounded-xl border border-[#D8DEE8] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-semibold text-[#64748B] mr-1">Sensor Group:</span>
+          <span className="text-xs font-semibold text-[#526075] mr-1">Sensor Group:</span>
           {[
             { id: 'fire_vesda', label: 'Fire, Smoke & Heat' },
             { id: 'bms_gas', label: 'Gas, Temp & Climate' },
@@ -284,8 +284,8 @@ export const SensorNetworkPage: React.FC = () => {
               onClick={() => setCategoryFilter(tab.id as NetworkCategoryFilter)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 categoryFilter === tab.id
-                  ? 'bg-[#2563EB] text-white'
-                  : 'bg-[#F5F7FA] text-[#172033] hover:bg-[#E2E8F0]'
+                  ? 'bg-[#13294B] text-white'
+                  : 'bg-[#F3EFE6] text-[#172235] hover:bg-[#E2E8F0]'
               }`}
             >
               {tab.label}
@@ -294,11 +294,11 @@ export const SensorNetworkPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="text-xs font-semibold text-[#64748B]">Floor:</label>
+          <label className="text-xs font-semibold text-[#526075]">Floor:</label>
           <select
             value={floorFilter}
             onChange={(e) => setFloorFilter(e.target.value)}
-            className="bg-[#F5F7FA] border border-[#D8DEE8] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#172033]"
+            className="bg-[#F3EFE6] border border-[#DDD5C5] rounded-lg px-3 py-1.5 text-xs font-semibold text-[#172235]"
           >
             <option value="all">All 5 Levels</option>
             {FLOORS_DATA.map((fl) => (
@@ -313,11 +313,11 @@ export const SensorNetworkPage: React.FC = () => {
       {/* Main Architecture Diagram + Selected Sensor Details */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* 4-Tier Visual Flow Diagram */}
-        <div className="xl:col-span-8 bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm overflow-x-auto">
+        <div className="xl:col-span-8 bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm overflow-x-auto">
           {/* Top Architecture Flow Header */}
           <div className="min-w-[760px] mb-5">
-            <div className="grid grid-cols-7 items-center text-center text-xs font-bold uppercase tracking-wider text-[#64748B]">
-              <div className="py-2 px-2 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] text-[#172033]">
+            <div className="grid grid-cols-7 items-center text-center text-xs font-bold uppercase tracking-wider text-[#526075]">
+              <div className="py-2 px-2 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] text-[#172235]">
                 1. Sensors ({fieldSensors.length})
               </div>
               <div className="flex items-center justify-center">
@@ -326,7 +326,7 @@ export const SensorNetworkPage: React.FC = () => {
                   <polygon points="58,4 69,10 58,16" fill={STATUS_STYLE[overallSensorsToCtrl].stroke} />
                 </svg>
               </div>
-              <div className="py-2 px-2 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] text-[#172033]">
+              <div className="py-2 px-2 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] text-[#172235]">
                 2. Controller / Gateway
               </div>
               <div className="flex items-center justify-center">
@@ -335,7 +335,7 @@ export const SensorNetworkPage: React.FC = () => {
                   <polygon points="58,4 69,10 58,16" fill={STATUS_STYLE[overallCtrlToFacp].stroke} />
                 </svg>
               </div>
-              <div className="py-2 px-2 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] text-[#172033]">
+              <div className="py-2 px-2 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] text-[#172235]">
                 3. Fire Alarm System
               </div>
               <div className="flex items-center justify-center">
@@ -344,7 +344,7 @@ export const SensorNetworkPage: React.FC = () => {
                   <polygon points="58,4 69,10 58,16" fill={STATUS_STYLE[controlRoomStatus].stroke} />
                 </svg>
               </div>
-              <div className="py-2 px-2 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB]">
+              <div className="py-2 px-2 rounded-lg bg-[#FEF3C7] border border-[#EAB308] text-[#13294B]">
                 4. Control Room
               </div>
             </div>
@@ -355,7 +355,7 @@ export const SensorNetworkPage: React.FC = () => {
             {/* COLUMN 1: SENSORS */}
             <div className="col-span-2 space-y-2.5">
               {fieldSensors.length === 0 ? (
-                <div className="p-4 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] text-xs text-[#64748B] text-center">
+                <div className="p-4 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] text-xs text-[#526075] text-center">
                   No sensors match this filter.
                 </div>
               ) : (
@@ -372,24 +372,24 @@ export const SensorNetworkPage: React.FC = () => {
                         onClick={() => setSelectedNodeId(sensor.id)}
                         className={`flex-1 p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#EFF6FF] border-[#2563EB] ring-2 ring-[#2563EB]/20'
-                            : `bg-white ${sty.border} hover:bg-[#F5F7FA]`
+                            ? 'bg-[#FEF3C7] border-[#13294B] ring-2 ring-[#2563EB]/20'
+                            : `bg-white ${sty.border} hover:bg-[#F3EFE6]`
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-xs font-bold text-[#172033] truncate">
-                            <Icon className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-[#172235] truncate">
+                            <Icon className="w-3.5 h-3.5 text-[#13294B] shrink-0" />
                             <span className="truncate">{getFriendlySensorCategory(sensor)}</span>
                           </span>
                           <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${sty.badgeBg} ${sty.badgeText}`}>
                             {sty.label}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-[#64748B] mt-0.5 truncate">
+                        <div className="text-[11px] font-mono text-[#526075] mt-0.5 truncate">
                           {sensor.id}
                         </div>
                         {reading && (
-                          <div className="text-[11px] font-semibold text-[#172033] mt-1">
+                          <div className="text-[11px] font-semibold text-[#172235] mt-1">
                             Reading: {reading}
                           </div>
                         )}
@@ -422,12 +422,12 @@ export const SensorNetworkPage: React.FC = () => {
                   <div key={ctrl.id} className="flex items-center gap-1.5">
                     <div className={`flex-1 p-3 rounded-xl bg-white border ${sty.border} shadow-sm`}>
                       <div className="flex items-center justify-between gap-1">
-                        <span className="flex items-center gap-1.5 text-xs font-bold text-[#172033]">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-[#172235]">
                           <Server className="w-4 h-4 text-[#0EA5E9]" />
                           <span className="truncate">{ctrl.name}</span>
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#64748B] mt-1">{ctrl.sub}</div>
+                      <div className="text-[11px] text-[#526075] mt-1">{ctrl.sub}</div>
                       <div className="mt-2">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${sty.badgeBg} ${sty.badgeText}`}>
                           {sty.label}
@@ -452,14 +452,14 @@ export const SensorNetworkPage: React.FC = () => {
                   <div key={device.id} className="flex items-center gap-1.5">
                     <button
                       onClick={() => setSelectedNodeId(device.id)}
-                      className={`flex-1 p-3.5 rounded-xl bg-white border text-left shadow-sm cursor-pointer hover:bg-[#F5F7FA] ${sty.border}`}
+                      className={`flex-1 p-3.5 rounded-xl bg-white border text-left shadow-sm cursor-pointer hover:bg-[#F3EFE6] ${sty.border}`}
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#172033]">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#172235]">
                         <Flame className="w-4 h-4 text-[#DC2626] shrink-0" />
                         <span>Fire Alarm Panel</span>
                       </div>
-                      <div className="text-[11px] font-mono text-[#64748B] mt-1">{device.id}</div>
-                      <div className="text-[11px] text-[#64748B] truncate">{device.location}</div>
+                      <div className="text-[11px] font-mono text-[#526075] mt-1">{device.id}</div>
+                      <div className="text-[11px] text-[#526075] truncate">{device.location}</div>
                       <div className="mt-2">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${sty.badgeBg} ${sty.badgeText}`}>
                           {sty.label}
@@ -481,11 +481,11 @@ export const SensorNetworkPage: React.FC = () => {
               <div
                 className={`p-3.5 rounded-xl bg-white border ${STATUS_STYLE[controlRoomStatus].border} shadow-sm text-center space-y-2`}
               >
-                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center mx-auto">
+                <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#13294B] flex items-center justify-center mx-auto">
                   <Monitor className="w-5 h-5" />
                 </div>
-                <div className="text-xs font-bold text-[#172033]">Main Control Room</div>
-                <div className="text-[11px] text-[#64748B]">Mezzanine CCR-01</div>
+                <div className="text-xs font-bold text-[#172235]">Main Control Room</div>
+                <div className="text-[11px] text-[#526075]">Mezzanine CCR-01</div>
                 <span
                   className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold ${STATUS_STYLE[controlRoomStatus].badgeBg} ${STATUS_STYLE[controlRoomStatus].badgeText}`}
                 >
@@ -497,9 +497,9 @@ export const SensorNetworkPage: React.FC = () => {
         </div>
 
         {/* Selected Sensor Details Panel */}
-        <div className="xl:col-span-4 bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm space-y-4">
+        <div className="xl:col-span-4 bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h3 className="text-base font-bold text-[#172033]">Selected Node Details</h3>
+            <h3 className="text-base font-bold text-[#172235]">Selected Node Details</h3>
             {selectedSensor && (
               <span
                 className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_STYLE[selectedConnStatus].badgeBg} ${STATUS_STYLE[selectedConnStatus].badgeText}`}
@@ -510,64 +510,64 @@ export const SensorNetworkPage: React.FC = () => {
           </div>
 
           {!selectedSensor ? (
-            <div className="py-8 text-center text-sm text-[#64748B]">
+            <div className="py-8 text-center text-sm text-[#526075]">
               Select any sensor or panel node in the diagram to inspect its details and connections.
             </div>
           ) : (
             <div className="space-y-4">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wide text-[#2563EB]">
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#13294B]">
                   {getFriendlySensorCategory(selectedSensor)}
                 </div>
-                <div className="text-base font-bold text-[#172033] mt-0.5">
+                <div className="text-base font-bold text-[#172235] mt-0.5">
                   {selectedSensor.name}
                 </div>
-                <div className="text-xs font-mono text-[#64748B] mt-0.5">
+                <div className="text-xs font-mono text-[#526075] mt-0.5">
                   ID: {selectedSensor.id}
                 </div>
               </div>
 
               {/* Explicit Path Tracing Box */}
-              <div className="p-3.5 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] space-y-2 text-xs">
-                <div className="font-bold text-[#172033] flex items-center gap-1.5">
-                  <Radio className="w-3.5 h-3.5 text-[#2563EB]" />
+              <div className="p-3.5 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] space-y-2 text-xs">
+                <div className="font-bold text-[#172235] flex items-center gap-1.5">
+                  <Radio className="w-3.5 h-3.5 text-[#13294B]" />
                   Data &amp; Alert Connection Path
                 </div>
-                <div className="space-y-1 text-[#64748B]">
+                <div className="space-y-1 text-[#526075]">
                   <div>
-                    <strong className="text-[#172033]">1. Sensor:</strong> {selectedSensor.id} ({selectedSensor.zone})
+                    <strong className="text-[#172235]">1. Sensor:</strong> {selectedSensor.id} ({selectedSensor.zone})
                   </div>
                   <div>
-                    <strong className="text-[#172033]">2. Controller / Loop:</strong>{' '}
+                    <strong className="text-[#172235]">2. Controller / Loop:</strong>{' '}
                     {selectedSensor.loopNumber !== 'N/A' ? selectedSensor.loopNumber : selectedSensor.panelReference}
                   </div>
                   <div>
-                    <strong className="text-[#172033]">3. Fire Alarm / System Panel:</strong>{' '}
+                    <strong className="text-[#172235]">3. Fire Alarm / System Panel:</strong>{' '}
                     {selectedSensor.panelReference}
                   </div>
                   <div>
-                    <strong className="text-[#172033]">4. Destination:</strong> Main Control Room (CCR-01)
+                    <strong className="text-[#172235]">4. Destination:</strong> Main Control Room (CCR-01)
                   </div>
                 </div>
               </div>
 
               {/* Metadata Grid */}
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-2.5 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8]">
-                  <span className="text-[#64748B] block">Floor</span>
-                  <strong className="text-[#172033]">
+                <div className="p-2.5 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5]">
+                  <span className="text-[#526075] block">Floor</span>
+                  <strong className="text-[#172235]">
                     {FLOORS_DATA.find((f) => f.id === selectedSensor.floorId)?.name}
                   </strong>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8]">
-                  <span className="text-[#64748B] block">Current Reading</span>
-                  <strong className="text-[#172033]">
+                <div className="p-2.5 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5]">
+                  <span className="text-[#526075] block">Current Reading</span>
+                  <strong className="text-[#172235]">
                     {getDeviceReading(selectedSensor) || 'Digital State'}
                   </strong>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] col-span-2">
-                  <span className="text-[#64748B] block">Location</span>
-                  <strong className="text-[#172033]">{selectedSensor.location}</strong>
+                <div className="p-2.5 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] col-span-2">
+                  <span className="text-[#526075] block">Location</span>
+                  <strong className="text-[#172235]">{selectedSensor.location}</strong>
                 </div>
               </div>
 
@@ -575,7 +575,7 @@ export const SensorNetworkPage: React.FC = () => {
               <div className="space-y-2 pt-1">
                 <button
                   onClick={() => runSensorTest(selectedSensor.id)}
-                  className="w-full py-2.5 px-3 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-lg bg-[#13294B] hover:bg-[#0D1E38] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5" />
                   Run Diagnostic Sensor Test
@@ -584,9 +584,9 @@ export const SensorNetworkPage: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     onClick={() => toggleDeviceConnection(selectedSensor.id)}
-                    className="py-2 px-3 rounded-lg bg-white hover:bg-[#F5F7FA] border border-[#D8DEE8] text-[#172033] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="py-2 px-3 rounded-lg bg-white hover:bg-[#F3EFE6] border border-[#DDD5C5] text-[#172235] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <WifiOff className="w-3.5 h-3.5 text-[#64748B]" />
+                    <WifiOff className="w-3.5 h-3.5 text-[#526075]" />
                     {selectedConnStatus === 'disconnected' ? 'Reconnect' : 'Disconnect'}
                   </button>
 
@@ -596,9 +596,9 @@ export const SensorNetworkPage: React.FC = () => {
                       setSelectedDeviceId(selectedSensor.id);
                       setActiveViewMode('location_view');
                     }}
-                    className="py-2 px-3 rounded-lg bg-white hover:bg-[#F5F7FA] border border-[#D8DEE8] text-[#172033] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="py-2 px-3 rounded-lg bg-white hover:bg-[#F3EFE6] border border-[#DDD5C5] text-[#172235] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#13294B]" />
                     Location View
                   </button>
                 </div>

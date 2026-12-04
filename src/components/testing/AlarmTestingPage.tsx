@@ -38,32 +38,32 @@ export const AlarmTestingPage: React.FC = () => {
   const anyDoorReleased = doors.some((d) => d.physicalState === 'Emergency Released');
 
   return (
-    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-[#F5F7FA]">
+    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-transparent">
       {/* Header */}
-      <div className="bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+          <h2 className="text-lg font-bold text-[#172235] flex items-center gap-2">
             <BellRing className="w-5 h-5 text-[#DC2626]" />
             Alarm Testing &amp; Emergency Drill Console
           </h2>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <p className="text-sm text-[#526075] mt-0.5">
             Safely test fire alarms, smoke detection, voice evacuation, and sprinkler switches in Simulation Mode.
           </p>
         </div>
 
         <button
           onClick={resetAlarmsWithLog}
-          className="px-4 py-2.5 rounded-lg bg-white hover:bg-[#F5F7FA] border border-[#D8DEE8] text-sm font-semibold text-[#172033] flex items-center gap-2 cursor-pointer shadow-sm"
+          className="px-4 py-2.5 rounded-lg bg-white hover:bg-[#F3EFE6] border border-[#DDD5C5] text-sm font-semibold text-[#172235] flex items-center gap-2 cursor-pointer shadow-sm"
         >
-          <RotateCcw className="w-4 h-4 text-[#2563EB]" />
+          <RotateCcw className="w-4 h-4 text-[#13294B]" />
           Reset All Alarms
         </button>
       </div>
 
       {/* Live Alarm Propagation Flow */}
-      <div className="bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm space-y-3">
+      <div className="bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[#172033]">
+          <h3 className="text-sm font-bold text-[#172235]">
             Live Alarm Response Chain (What happens when a fire alarm triggers)
           </h3>
           <span
@@ -88,42 +88,42 @@ export const AlarmTestingPage: React.FC = () => {
             className={`md:col-span-1 p-3 rounded-lg border font-semibold ${
               activeAlarmCount > 0
                 ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#DC2626]'
-                : 'bg-[#F5F7FA] border-[#D8DEE8] text-[#172033]'
+                : 'bg-[#F3EFE6] border-[#DDD5C5] text-[#172235]'
             }`}
           >
             1. Field Sensor
           </div>
-          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#64748B]" /></div>
+          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#526075]" /></div>
           <div
             className={`md:col-span-1 p-3 rounded-lg border font-semibold ${
               anyLoopAlarm
                 ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#DC2626]'
-                : 'bg-[#F5F7FA] border-[#D8DEE8] text-[#172033]'
+                : 'bg-[#F3EFE6] border-[#DDD5C5] text-[#172235]'
             }`}
           >
             2. Loop / Controller
           </div>
-          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#64748B]" /></div>
+          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#526075]" /></div>
           <div
             className={`md:col-span-1 p-3 rounded-lg border font-semibold ${
               anyLoopAlarm
                 ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#DC2626]'
-                : 'bg-[#F5F7FA] border-[#D8DEE8] text-[#172033]'
+                : 'bg-[#F3EFE6] border-[#DDD5C5] text-[#172235]'
             }`}
           >
             3. Fire Alarm Panel
           </div>
-          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#64748B]" /></div>
+          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#526075]" /></div>
           <div
             className={`md:col-span-1 p-3 rounded-lg border font-semibold ${
               anyPavaEvac || anyDoorReleased
                 ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#DC2626]'
-                : 'bg-[#F5F7FA] border-[#D8DEE8] text-[#172033]'
+                : 'bg-[#F3EFE6] border-[#DDD5C5] text-[#172235]'
             }`}
           >
             4. Voice &amp; Doors
           </div>
-          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#64748B]" /></div>
+          <div className="hidden md:flex justify-center"><ArrowRight className="w-4 h-4 text-[#526075]" /></div>
           <div
             className={`md:col-span-1 p-3 rounded-lg border font-semibold ${
               activeAlarmCount > 0
@@ -138,8 +138,8 @@ export const AlarmTestingPage: React.FC = () => {
 
       {/* Individual Drill Buttons + PAVA/Sprinkler */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-[#172033]">Direct Alarm Triggers</h3>
+        <div className="lg:col-span-7 bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm space-y-4">
+          <h3 className="text-base font-bold text-[#172235]">Direct Alarm Triggers</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               onClick={() => triggerFireEvent('mcp', 'FAS-L3-MCP-01')}
@@ -148,7 +148,7 @@ export const AlarmTestingPage: React.FC = () => {
               <div className="font-bold text-sm text-[#DC2626] flex items-center gap-2">
                 <Flame className="w-4 h-4" /> Manual Call Point Alarm
               </div>
-              <div className="text-xs text-[#64748B] mt-1">
+              <div className="text-xs text-[#526075] mt-1">
                 Simulates break-glass pull in Departure Hall + Voice Evac + Door Unlock.
               </div>
             </button>
@@ -160,7 +160,7 @@ export const AlarmTestingPage: React.FC = () => {
               <div className="font-bold text-sm text-[#B45309] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4" /> Smoke Detector Alarm
               </div>
-              <div className="text-xs text-[#64748B] mt-1">
+              <div className="text-xs text-[#526075] mt-1">
                 Triggers optical smoke detector alarm on Arrival Loop 02.
               </div>
             </button>
@@ -172,19 +172,19 @@ export const AlarmTestingPage: React.FC = () => {
               <div className="font-bold text-sm text-[#DC2626] flex items-center gap-2">
                 <Wind className="w-4 h-4" /> VESDA Fire 1 Alarm
               </div>
-              <div className="text-xs text-[#64748B] mt-1">
+              <div className="text-xs text-[#526075] mt-1">
                 Triggers high-ceiling aspirating smoke alarm &amp; FACP interface module.
               </div>
             </button>
 
             <button
               onClick={() => triggerPavaZone('PAVA-Z-L3', 'Emergency Evacuation')}
-              className="p-3.5 rounded-xl bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-left cursor-pointer"
+              className="p-3.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#EAB308] text-left cursor-pointer"
             >
-              <div className="font-bold text-sm text-[#2563EB] flex items-center gap-2">
+              <div className="font-bold text-sm text-[#13294B] flex items-center gap-2">
                 <Volume2 className="w-4 h-4" /> Voice Evacuation Alert
               </div>
-              <div className="text-xs text-[#64748B] mt-1">
+              <div className="text-xs text-[#526075] mt-1">
                 Activates simulated PAVA emergency announcement on Departure floor.
               </div>
             </button>
@@ -196,7 +196,7 @@ export const AlarmTestingPage: React.FC = () => {
               <div className="font-bold text-sm text-[#DC2626] flex items-center gap-2">
                 <Zap className="w-4 h-4" /> Sprinkler Flow Alarm
               </div>
-              <div className="text-xs text-[#64748B] mt-1">
+              <div className="text-xs text-[#526075] mt-1">
                 Simulates water flow switch trip on Departure sprinkler riser.
               </div>
             </button>
@@ -208,7 +208,7 @@ export const AlarmTestingPage: React.FC = () => {
               <div className="font-bold text-sm text-[#B45309] flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4" /> Sprinkler Valve Supervisory
               </div>
-              <div className="text-xs text-[#64748B] mt-1">
+              <div className="text-xs text-[#526075] mt-1">
                 Simulates valve tamper / throttled supervisory warning on Arrival.
               </div>
             </button>
@@ -216,7 +216,7 @@ export const AlarmTestingPage: React.FC = () => {
 
           {/* 12 Scenario Presets */}
           <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
-            <h3 className="text-sm font-bold text-[#172033]">
+            <h3 className="text-sm font-bold text-[#172235]">
               12 Pre-Built Test Scenarios
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -228,15 +228,15 @@ export const AlarmTestingPage: React.FC = () => {
                     onClick={() => applyScenario(sc.id)}
                     className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[#EFF6FF] border-[#2563EB]'
-                        : 'bg-[#F5F7FA] border-[#D8DEE8] hover:bg-white'
+                        ? 'bg-[#FEF3C7] border-[#13294B]'
+                        : 'bg-[#F3EFE6] border-[#DDD5C5] hover:bg-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#2563EB]">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#13294B]">
                       <span>#{sc.number} • {sc.category}</span>
                       <Play className="w-3 h-3" />
                     </div>
-                    <div className="text-xs font-bold text-[#172033] mt-0.5">{sc.title}</div>
+                    <div className="text-xs font-bold text-[#172235] mt-0.5">{sc.title}</div>
                   </button>
                 );
               })}
@@ -245,15 +245,15 @@ export const AlarmTestingPage: React.FC = () => {
         </div>
 
         {/* Active Alarm & Event Log */}
-        <div className="lg:col-span-5 bg-white rounded-xl border border-[#D8DEE8] p-5 shadow-sm space-y-3">
+        <div className="lg:col-span-5 bg-[#FBF9F5]/95 rounded-xl border border-[#DDD5C5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-            <h3 className="text-base font-bold text-[#172033]">
+            <h3 className="text-base font-bold text-[#172235]">
               Alarm &amp; Drill Log ({events.length})
             </h3>
           </div>
 
           {events.length === 0 ? (
-            <div className="py-10 text-center rounded-lg bg-[#F5F7FA] border border-dashed border-[#D8DEE8] text-xs text-[#64748B]">
+            <div className="py-10 text-center rounded-lg bg-[#F3EFE6] border border-dashed border-[#DDD5C5] text-xs text-[#526075]">
               No active alarms. Trigger any test on the left to observe how events flow through the system.
             </div>
           ) : (
@@ -266,16 +266,16 @@ export const AlarmTestingPage: React.FC = () => {
                       ? 'bg-[#FEF2F2] border-[#FCA5A5]'
                       : evt.severity === 'WARNING'
                       ? 'bg-[#FFFBEB] border-[#FDE68A]'
-                      : 'bg-[#F5F7FA] border-[#D8DEE8]'
+                      : 'bg-[#F3EFE6] border-[#DDD5C5]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#172033]">{evt.deviceId}</span>
-                    <span className="text-[#64748B] font-mono">{evt.timestamp}</span>
+                    <span className="font-bold text-[#172235]">{evt.deviceId}</span>
+                    <span className="text-[#526075] font-mono">{evt.timestamp}</span>
                   </div>
-                  <p className="text-[#172033]">{evt.message}</p>
+                  <p className="text-[#172235]">{evt.message}</p>
                   {evt.propagatedTo && evt.propagatedTo.length > 0 && (
-                    <div className="text-[11px] text-[#2563EB] font-medium">
+                    <div className="text-[11px] text-[#13294B] font-medium">
                       Notified: {evt.propagatedTo.join(' → ')}
                     </div>
                   )}
@@ -283,7 +283,7 @@ export const AlarmTestingPage: React.FC = () => {
                     {!evt.acknowledged ? (
                       <button
                         onClick={() => acknowledgeEvent(evt.id)}
-                        className="px-2.5 py-1 rounded bg-white border border-[#D8DEE8] text-[#2563EB] font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded bg-white border border-[#DDD5C5] text-[#13294B] font-semibold cursor-pointer"
                       >
                         Acknowledge
                       </button>

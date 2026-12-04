@@ -3,10 +3,9 @@ import {
   Activity,
   BellRing,
   LayoutDashboard,
-  MapPin,
   Network,
+  Plane,
   Settings,
-  ShieldCheck,
 } from 'lucide-react';
 import { MainNavSection, useELVStore } from '../../store/useELVStore';
 import { useSimulationStore } from '../../store/useSimulationStore';
@@ -16,44 +15,51 @@ interface NavItem {
   id: MainNavSection;
   label: string;
   description: string;
+  gateCode: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NAV_ITEMS: NavItem[] = [
   {
+    id: 'location_view',
+    label: '3D Airport',
+    description: 'Exterior, 5 floors & walk inside',
+    gateCode: 'T3',
+    icon: Plane,
+  },
+  {
     id: 'dashboard',
     label: 'Dashboard',
     description: 'System overview & events',
+    gateCode: 'OPS',
     icon: LayoutDashboard,
   },
   {
     id: 'sensor_network',
     label: 'Sensor Network',
-    description: 'Device connections & flow',
+    description: 'Loops, VESDA & wiring',
+    gateCode: 'NET',
     icon: Network,
   },
   {
     id: 'test_sensors',
     label: 'Test Sensors',
-    description: 'Diagnostics & readings',
+    description: 'Diagnostics & live feeds',
+    gateCode: 'CHK',
     icon: Activity,
   },
   {
     id: 'alarm_testing',
     label: 'Alarm Testing',
     description: 'Fire & emergency drills',
+    gateCode: 'EMG',
     icon: BellRing,
-  },
-  {
-    id: 'location_view',
-    label: 'Location View',
-    description: '5-floor map & 3D view',
-    icon: MapPin,
   },
   {
     id: 'settings',
     label: 'Settings',
-    description: 'Thresholds & data',
+    description: 'Thresholds & floor plans',
+    gateCode: 'CFG',
     icon: Settings,
   },
 ];
@@ -83,35 +89,37 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ mobileOpen, onCloseMobil
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/30 z-30 lg:hidden"
+          className="fixed inset-0 bg-[#13294B]/35 z-30 lg:hidden"
           onClick={onCloseMobile}
         />
       )}
       <aside
         className={`${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        } fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#D8DEE8] flex flex-col justify-between transition-transform duration-200 shrink-0`}
+        } fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#FBF9F5] border-r border-[#DDD5C5] flex flex-col justify-between transition-transform duration-200 shrink-0`}
       >
         <div className="p-4 space-y-5 overflow-y-auto">
-          {/* Brand Block */}
-          <div className="flex items-center gap-3 px-2 py-1">
-            <div className="w-9 h-9 rounded-lg bg-[#2563EB] flex items-center justify-center text-white shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-[#172033] leading-tight truncate">
-                T3 Fire Safety
+          {/* Classic Airport Signage Brand Block */}
+          <div className="rounded-xl bg-[#13294B] p-3.5 text-[#FBF9F5] border-b-4 border-[#EAB308] shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#EAB308] flex items-center justify-center text-[#13294B] shrink-0">
+                <Plane className="w-5 h-5" />
               </div>
-              <div className="text-xs text-[#64748B] truncate">
-                Chennai Airport T3
+              <div className="min-w-0">
+                <div className="font-display text-lg font-extrabold tracking-wide leading-none uppercase">
+                  Chennai T3
+                </div>
+                <div className="text-[11px] font-mono text-[#FDE68A] tracking-wider mt-1 truncate">
+                  MAA · AIRPORT CONTROL
+                </div>
               </div>
             </div>
           </div>
 
-          {/* 6 Main Navigation Items */}
-          <nav className="space-y-1">
-            <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-              Navigation
+          {/* Wayfinding Navigation */}
+          <nav className="space-y-1.5">
+            <div className="px-2.5 pb-1 text-[11px] font-display font-bold uppercase tracking-widest text-[#526075]">
+              Terminal Wayfinding
             </div>
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -123,34 +131,52 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ mobileOpen, onCloseMobil
                 <button
                   key={item.id}
                   onClick={() => handleSelect(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-colors cursor-pointer border ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer border ${
                     isActive
-                      ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB]'
-                      : 'bg-transparent border-transparent text-[#172033] hover:bg-[#F5F7FA]'
+                      ? 'bg-[#13294B] border-[#13294B] text-[#FBF9F5] shadow-sm border-l-4 border-l-[#EAB308]'
+                      : 'bg-transparent border-transparent text-[#172235] hover:bg-[#EFE9DD]/70 hover:border-[#DDD5C5]'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <Icon
-                      className={`w-4.5 h-4.5 shrink-0 ${
-                        isActive ? 'text-[#2563EB]' : 'text-[#64748B]'
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-[#EAB308]' : 'text-[#526075]'
                       }`}
                     />
                     <div className="min-w-0">
-                      <div className={`text-sm font-semibold truncate ${isActive ? 'text-[#2563EB]' : 'text-[#172033]'}`}>
+                      <div
+                        className={`text-sm font-semibold truncate ${
+                          isActive ? 'text-[#FBF9F5]' : 'text-[#172235]'
+                        }`}
+                      >
                         {item.label}
                       </div>
-                      <div className="text-[11px] text-[#64748B] truncate">
+                      <div
+                        className={`text-[11px] truncate ${
+                          isActive ? 'text-[#CBD5E1]' : 'text-[#526075]'
+                        }`}
+                      >
                         {item.description}
                       </div>
                     </div>
                   </div>
-                  {showAlertBadge && (
+                  {showAlertBadge ? (
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold text-white shrink-0 ${
-                        activeAlarmCount > 0 ? 'bg-[#DC2626]' : 'bg-[#F59E0B]'
+                      className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono font-bold text-white shrink-0 ${
+                        activeAlarmCount > 0 ? 'bg-[#DC2626]' : 'bg-[#D97706]'
                       }`}
                     >
                       {activeAlarmCount + activeFaultCount}
+                    </span>
+                  ) : (
+                    <span
+                      className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 ${
+                        isActive
+                          ? 'bg-[#EAB308]/20 text-[#FDE68A]'
+                          : 'bg-[#EFE9DD] text-[#526075]'
+                      }`}
+                    >
+                      {item.gateCode}
                     </span>
                   )}
                 </button>
@@ -160,16 +186,16 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({ mobileOpen, onCloseMobil
         </div>
 
         {/* Bottom Mode Indicator */}
-        <div className="p-4 border-t border-[#D8DEE8]">
-          <div className="p-3 rounded-lg bg-[#F5F7FA] border border-[#D8DEE8] space-y-1">
+        <div className="p-4 border-t border-[#DDD5C5]">
+          <div className="p-3 rounded-lg bg-[#F3EFE6] border border-[#DDD5C5] space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[#0EA5E9]">
-                Simulation Mode
+              <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#13294B]">
+                Training Simulation
               </span>
-              <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+              <span className="w-2 h-2 rounded-full bg-[#15803D]" />
             </div>
-            <p className="text-[11px] text-[#64748B] leading-snug">
-              Training &amp; demonstration environment. Not connected to live airport hardware.
+            <p className="text-[11px] text-[#526075] leading-snug">
+              Interactive terminal &amp; ELV demonstration model. Not linked to live airfield hardware.
             </p>
           </div>
         </div>

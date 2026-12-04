@@ -30,6 +30,7 @@ export const FloorLevel: React.FC<FloorLevelProps> = React.memo(({ floor, index 
 
   const selectedFloorId = useBuildingStore((s) => s.selectedFloorId);
   const hoveredFloorId = useBuildingStore((s) => s.hoveredFloorId);
+  const isExteriorView = useBuildingStore((s) => s.isExteriorView);
   const isVisible = useBuildingStore((s) => s.floorVisibility[floor.id] ?? true);
   const isExploded = useBuildingStore((s) => s.isExploded);
   const explosionMultiplier = useBuildingStore((s) => s.explosionMultiplier);
@@ -103,6 +104,7 @@ export const FloorLevel: React.FC<FloorLevelProps> = React.memo(({ floor, index 
         isDimmed={isDimmed}
         wireframe={wireframeMode}
         receiveShadow={preset.shadows}
+        hasCoreOpening={floor.id !== 'l0_basement'}
       />
 
       <PerimeterWalls
@@ -169,7 +171,7 @@ export const FloorLevel: React.FC<FloorLevelProps> = React.memo(({ floor, index 
 
       <FloorPlacementReceiver floor={floor} />
 
-      {showLabels && (
+      {showLabels && !isExteriorView && (
         <Floor3DLabel
           floor={floor}
           deviceCount={floorDevices.length}

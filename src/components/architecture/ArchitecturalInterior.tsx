@@ -5,6 +5,7 @@ import { ControlRoom3D } from './ControlRoom3D';
 import { AirportStairsElevators } from './AirportStairsElevators';
 import { FloorPathwayLighting } from './FloorPathwayLighting';
 import { AirportFurnishings } from './AirportFurnishings';
+import { ChennaiAirportInteriorLife } from './ChennaiAirportInteriorLife';
 import { useSimulationStore } from '../../store/useSimulationStore';
 import { useGraphicsStore, GRAPHICS_PRESETS } from '../../store/useGraphicsStore';
 import { UNIT_BOX_GEO, UNIT_PLANE_GEO, getCachedPlaneEdges, SHARED_MATERIALS } from '../../utils/threeCache';
@@ -84,7 +85,7 @@ export const ArchitecturalInterior: React.FC<ArchitecturalInteriorProps> = React
         <mesh geometry={UNIT_BOX_GEO} scale={[doorW, lintelH, 0.2]} position={[doorLocalX, doorH + lintelH / 2, 0]}>
           <meshStandardMaterial color={wallColor} roughness={0.5} metalness={0.12} transparent={isDimmed} opacity={opacity} wireframe={wireframe} />
         </mesh>
-        <mesh geometry={UNIT_BOX_GEO} scale={[doorW + 0.1, 0.09, 0.24]} position={[doorLocalX, doorH, 0]} material={SHARED_MATERIALS.cyanGlow} />
+        <mesh geometry={UNIT_BOX_GEO} scale={[doorW + 0.1, 0.09, 0.24]} position={[doorLocalX, doorH, 0]} material={SHARED_MATERIALS.amberGlow} />
       </group>
     );
   };
@@ -133,7 +134,7 @@ export const ArchitecturalInterior: React.FC<ArchitecturalInteriorProps> = React
         <mesh geometry={UNIT_BOX_GEO} scale={[0.2, lintelH, doorW]} position={[0, doorH + lintelH / 2, doorLocalZ]}>
           <meshStandardMaterial color={wallColor} roughness={0.5} metalness={0.12} transparent={isDimmed} opacity={opacity} wireframe={wireframe} />
         </mesh>
-        <mesh geometry={UNIT_BOX_GEO} scale={[0.24, 0.09, doorW + 0.1]} position={[0, doorH, doorLocalZ]} material={SHARED_MATERIALS.cyanGlow} />
+        <mesh geometry={UNIT_BOX_GEO} scale={[0.24, 0.09, doorW + 0.1]} position={[0, doorH, doorLocalZ]} material={SHARED_MATERIALS.amberGlow} />
       </group>
     );
   };
@@ -142,7 +143,7 @@ export const ArchitecturalInterior: React.FC<ArchitecturalInteriorProps> = React
     <group name={`Architectural_Interior_${floor.code}`}>
       <FloorPathwayLighting floor={floor} isSelected={isSelected} isDimmed={isDimmed} />
 
-      {/* Finished Room Floor Plates */}
+      {/* Finished Room Floor Plates (cut cleanly around stairwell/lift opening on upper floors) */}
       {rooms.map((room) => {
         const width = room.bounds.xMax - room.bounds.xMin;
         const length = room.bounds.zMax - room.bounds.zMin;
@@ -150,25 +151,83 @@ export const ArchitecturalInterior: React.FC<ArchitecturalInteriorProps> = React
         const centerZ = (room.bounds.zMin + room.bounds.zMax) / 2;
         const edgesGeo = getCachedPlaneEdges(width - 0.1, length - 0.1);
 
+        // If this room overlaps the stairwell/lift core opening (x: -22.2..-9.8, z: 6.6..12.4) on L1..L4,
+        // split its floor plate around the opening so you can see down to the lower floor!
+        const hasOpening =
+          floor.id !== 'l0_basement' &&
+          room.bounds.xMin < -9.8 &&
+          room.bounds.xMax > -22.2 &&
+          room.bounds.zMin < 12.4 &&
+          room.bounds.zMax > 6.6;
+
+        const plates = hasOpening
+          ? [
+              // South of opening
+              room.bounds.zMin < 6.6
+                ? {
+                    x: centerX,
+                    z: (room.bounds.zMin + 6.6) / 2,
+                    w: width - 0.1,
+                    l: 6.6 - room.bounds.zMin - 0.05,
+                  }
+                : null,
+              // North of opening
+              room.bounds.zMax > 12.4
+                ? {
+                    x: centerX,
+                    z: (12.4 + room.bounds.zMax) / 2,
+                    w: width - 0.1,
+                    l: room.bounds.zMax - 12.4 - 0.05,
+                  }
+                : null,
+              // East of opening
+              room.bounds.xMax > -9.8
+                ? {
+                    x: (-9.8 + room.bounds.xMax) / 2,
+                    z: (Math.max(room.bounds.zMin, 6.6) + Math.min(room.bounds.zMax, 12.4)) / 2,
+                    w: room.bounds.xMax - -9.8 - 0.05,
+                    l: Math.min(room.bounds.zMax, 12.4) - Math.max(room.bounds.zMin, 6.6),
+                  }
+                : null,
+              // West of opening
+              room.bounds.xMin < -22.2
+                ? {
+                    x: (room.bounds.xMin + -22.2) / 2,
+                    z: (Math.max(room.bounds.zMin, 6.6) + Math.min(room.bounds.zMax, 12.4)) / 2,
+                    w: -22.2 - room.bounds.xMin - 0.05,
+                    l: Math.min(room.bounds.zMax, 12.4) - Math.max(room.bounds.zMin, 6.6),
+                  }
+                : null,
+            ].filter(Boolean) as { x: number; z: number; w: number; l: number }[]
+          : [{ x: centerX, z: centerZ, w: width - 0.1, l: length - 0.1 }];
+
         return (
-          <group key={room.id} position={[centerX, 0.01, centerZ]}>
-            <mesh
-              geometry={UNIT_PLANE_GEO}
-              scale={[width - 0.1, length - 0.1, 1]}
-              rotation={[-Math.PI / 2, 0, 0]}
-            >
-              <meshStandardMaterial
-                color={isSelected ? '#0f2942' : isDimmed ? '#080d16' : room.floorColor}
-                roughness={0.35}
-                metalness={0.2}
-                transparent={isDimmed}
-                opacity={opacity}
-                wireframe={wireframe}
-              />
-            </mesh>
+          <group key={room.id}>
+            {plates.map((pl, pIdx) => (
+              <mesh
+                key={`${room.id}-pl-${pIdx}`}
+                geometry={UNIT_PLANE_GEO}
+                scale={[pl.w, pl.l, 1]}
+                position={[pl.x, 0.01, pl.z]}
+                rotation={[-Math.PI / 2, 0, 0]}
+              >
+                <meshStandardMaterial
+                  color={isSelected ? '#EDE5D6' : isDimmed ? '#D6D0C4' : room.floorColor}
+                  roughness={0.32}
+                  metalness={0.12}
+                  transparent={isDimmed}
+                  opacity={opacity}
+                  wireframe={wireframe}
+                />
+              </mesh>
+            ))}
             {!wireframe && !isDimmed && (
-              <lineSegments geometry={edgesGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-                <lineBasicMaterial color="#38bdf8" transparent opacity={0.28} />
+              <lineSegments
+                geometry={edgesGeo}
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[centerX, 0.015, centerZ]}
+              >
+                <lineBasicMaterial color="#B5A88F" transparent opacity={0.35} />
               </lineSegments>
             )}
           </group>
@@ -239,11 +298,21 @@ export const ArchitecturalInterior: React.FC<ArchitecturalInteriorProps> = React
       {/* Instanced Airport Terminal Furnishings */}
       {showFurnishings && <AirportFurnishings floorId={floor.id} isDimmed={isDimmed} />}
 
+      {/* Live Chennai Airport Interior Design & Roblox-style Moving Life */}
+      {!isDimmed && (
+        <ChennaiAirportInteriorLife
+          floorId={floor.id}
+          floorWidth={floor.dimensions.width}
+          floorLength={floor.dimensions.length}
+          floorHeight={floor.height}
+        />
+      )}
+
       {/* Central Airport Control Room Furnishings */}
       {floor.id === 'l2_mezzanine' && <ControlRoom3D />}
 
-      {/* Vertical Circulation Core (Elevators, Stairs, Escalator) */}
-      <AirportStairsElevators currentFloorElevation={floor.baseElevation} />
+      {/* Vertical Circulation Core (Panoramic Lift & Full-Height Two-Way Stairs) */}
+      <AirportStairsElevators floorId={floor.id} currentFloorElevation={floor.baseElevation} />
     </group>
   );
 });

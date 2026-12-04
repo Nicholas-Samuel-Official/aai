@@ -3,6 +3,7 @@ import { FLOORS_DATA } from '../../data/floors';
 import { FloorLevel } from './FloorLevel';
 import { LoopLines3D } from './LoopLines3D';
 import { VesdaPipes3D } from './VesdaPipes3D';
+import { SelectedSensorConnections3D } from './SelectedSensorConnections3D';
 import { useBuildingStore } from '../../store/useBuildingStore';
 import { UNIT_CYLINDER_GEO } from '../../utils/threeCache';
 
@@ -20,6 +21,7 @@ export const BuildingModel: React.FC = React.memo(() => {
 
       <LoopLines3D />
       <VesdaPipes3D />
+      <SelectedSensorConnections3D />
 
       {isExploded && (
         <group name="Explosion_Guides" position={[0, totalExplodedHeight / 2, 0]}>

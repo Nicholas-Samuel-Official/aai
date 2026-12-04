@@ -27,16 +27,16 @@ export const LeftSidebar: React.FC = () => {
   const allSystemsVisible = Object.values(systemVisibility).every(Boolean);
 
   return (
-    <aside className="w-72 h-full bg-white border-r border-[#D8DEE8] flex flex-col z-20 select-none overflow-hidden shrink-0">
-      <div className="p-3.5 border-b border-[#D8DEE8] flex items-center justify-between">
+    <aside className="w-72 h-full bg-[#FBF9F5] border-r border-[#DDD5C5] flex flex-col z-20 select-none overflow-hidden shrink-0">
+      <div className="p-3.5 border-b border-[#DDD5C5] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#2563EB]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[#172033]">
+          <Layers className="w-4 h-4 text-[#13294B]" />
+          <span className="text-xs font-display font-bold uppercase tracking-wider text-[#13294B]">
             Floors &amp; Systems
           </span>
         </div>
-        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB]">
-          {devices.length} sensors
+        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#13294B] text-[#FDE68A]">
+          {devices.length} pts
         </span>
       </div>
 
@@ -44,13 +44,13 @@ export const LeftSidebar: React.FC = () => {
         {/* 5 Terminal Levels */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
-              <Building className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="text-xs font-bold text-[#172235] flex items-center gap-1.5">
+              <Building className="w-3.5 h-3.5 text-[#13294B]" />
               Terminal 3 Levels
             </span>
             <button
               onClick={() => setAllFloorsVisible(!allFloorsVisible)}
-              className="text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-[#B45309] hover:underline cursor-pointer"
             >
               {allFloorsVisible ? 'Hide All' : 'Show All'}
             </button>
@@ -68,25 +68,25 @@ export const LeftSidebar: React.FC = () => {
                   onClick={() => setSelectedFloorId(floor.id)}
                   className={`flex items-center justify-between p-2.5 rounded-lg border transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#EFF6FF] border-[#2563EB]'
-                      : 'bg-[#F5F7FA] border-[#D8DEE8] hover:bg-white'
+                      ? 'bg-[#13294B] border-[#13294B] text-[#FBF9F5]'
+                      : 'bg-[#F3EFE6] border-[#DDD5C5] hover:bg-[#EFE9DD]'
                   } ${!isVisible ? 'opacity-50' : ''}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 ${
+                      className={`w-6 h-6 rounded-md text-xs font-display font-bold flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-[#2563EB] text-white'
-                          : 'bg-white border border-[#D8DEE8] text-[#172033]'
+                          ? 'bg-[#EAB308] text-[#13294B]'
+                          : 'bg-[#FBF9F5] border border-[#DDD5C5] text-[#13294B]'
                       }`}
                     >
                       {floor.levelNumber}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#172033] truncate">
+                      <div className={`text-xs font-bold truncate ${isSelected ? 'text-[#FBF9F5]' : 'text-[#172235]'}`}>
                         {floor.name}
                       </div>
-                      <div className="text-[11px] text-[#64748B]">
+                      <div className={`text-[11px] font-mono ${isSelected ? 'text-[#FDE68A]' : 'text-[#526075]'}`}>
                         {count} sensors
                       </div>
                     </div>
@@ -97,7 +97,9 @@ export const LeftSidebar: React.FC = () => {
                       e.stopPropagation();
                       toggleFloorVisibility(floor.id);
                     }}
-                    className="p-1 rounded hover:bg-[#E2E8F0] text-[#64748B] cursor-pointer"
+                    className={`p-1 rounded cursor-pointer ${
+                      isSelected ? 'hover:bg-white/10 text-[#FDE68A]' : 'hover:bg-[#DDD5C5] text-[#526075]'
+                    }`}
                     title={isVisible ? 'Hide floor' : 'Show floor'}
                   >
                     {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-[#DC2626]" />}
@@ -109,15 +111,15 @@ export const LeftSidebar: React.FC = () => {
         </div>
 
         {/* Subsystem Layer Filters */}
-        <div className="pt-3 border-t border-[#E2E8F0]">
+        <div className="pt-3 border-t border-[#DDD5C5]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="text-xs font-bold text-[#172235] flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-[#13294B]" />
               Sensor Layers
             </span>
             <button
               onClick={() => setAllSystemsVisibility(!allSystemsVisible)}
-              className="text-[11px] font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-[#B45309] hover:underline cursor-pointer"
             >
               {allSystemsVisible ? 'Hide All' : 'Show All'}
             </button>
@@ -133,8 +135,8 @@ export const LeftSidebar: React.FC = () => {
                   onClick={() => toggleSystemVisibility(sys.id)}
                   className={`w-full flex items-center justify-between p-2 rounded-lg border text-left transition-colors cursor-pointer ${
                     visible
-                      ? 'bg-white border-[#D8DEE8] text-[#172033]'
-                      : 'bg-[#F5F7FA] border-[#E2E8F0] text-[#64748B] opacity-60'
+                      ? 'bg-[#FBF9F5] border-[#DDD5C5] text-[#172235] hover:bg-[#F3EFE6]'
+                      : 'bg-[#EFE9DD] border-[#DDD5C5] text-[#526075] opacity-60'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -144,7 +146,7 @@ export const LeftSidebar: React.FC = () => {
                     />
                     <span className="text-xs font-semibold truncate">{sys.shortCode}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-[#64748B]">{count}</span>
+                  <span className="text-[11px] font-mono text-[#526075]">{count}</span>
                 </button>
               );
             })}

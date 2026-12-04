@@ -11,7 +11,9 @@ import {
   UNIT_CYLINDER_GEO,
   UNIT_RING_GEO,
   UNIT_SPHERE_GEO,
+  SHARED_MATERIALS,
 } from '../../utils/threeCache';
+import { getAnchoredDeviceTransform } from '../../utils/sensorMounting';
 
 type ArchetypeKey = 'box' | 'cylinder' | 'cone' | 'sphere';
 
@@ -87,21 +89,39 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
   const cylRef = useRef<THREE.InstancedMesh>(null);
   const coneRef = useRef<THREE.InstancedMesh>(null);
   const sphereRef = useRef<THREE.InstancedMesh>(null);
+  const postRef = useRef<THREE.InstancedMesh>(null);
   const alarmBeaconRef = useRef<THREE.Group>(null);
 
+  const anchoredList = useMemo(
+    () =>
+      devices.map((device) => ({
+        device,
+        anchor: getAnchoredDeviceTransform(device),
+      })),
+    [devices]
+  );
+
   const buckets = useMemo(() => {
-    const grouped: Record<ArchetypeKey, { device: ELVDeviceData; scale: [number, number, number] }[]> = {
+    const grouped: Record<
+      ArchetypeKey,
+      { device: ELVDeviceData; scale: [number, number, number]; anchor: ReturnType<typeof getAnchoredDeviceTransform> }[]
+    > = {
       box: [],
       cylinder: [],
       cone: [],
       sphere: [],
     };
-    for (const d of devices) {
-      const arch = getArchetype(d);
-      grouped[arch.key].push({ device: d, scale: arch.scale });
+    for (const { device, anchor } of anchoredList) {
+      const arch = getArchetype(device);
+      grouped[arch.key].push({ device, scale: arch.scale, anchor });
     }
     return grouped;
-  }, [devices]);
+  }, [anchoredList]);
+
+  const postItems = useMemo(
+    () => anchoredList.filter((item) => item.anchor.needsPost),
+    [anchoredList]
+  );
 
   useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
@@ -109,13 +129,13 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
 
     const populate = (
       mesh: THREE.InstancedMesh | null,
-      items: { device: ELVDeviceData; scale: [number, number, number] }[]
+      items: { device: ELVDeviceData; scale: [number, number, number]; anchor: ReturnType<typeof getAnchoredDeviceTransform> }[]
     ) => {
       if (!mesh || items.length === 0) return;
 
-      items.forEach(({ device, scale }, idx) => {
+      items.forEach(({ device, scale, anchor }, idx) => {
         const rotRad = ((device.rotation || 0) * Math.PI) / 180;
-        dummy.position.set(device.position.x, device.position.y, device.position.z);
+        dummy.position.set(anchor.x, anchor.y, anchor.z);
         if (device.deviceType === 'cctv_bullet') {
           dummy.rotation.set(Math.PI / 2, 0, rotRad);
         } else if (device.deviceType === 'vesda_field_component') {
@@ -133,7 +153,7 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
 
         const rt = deviceStates[device.id];
         if (isSel || isHov) {
-          color.set('#00f2fe');
+          color.set('#EAB308');
         } else if (rt?.alarmState) {
           color.set('#ef4444');
         } else if (rt?.faultState) {
@@ -159,7 +179,18 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
     populate(cylRef.current, buckets.cylinder);
     populate(coneRef.current, buckets.cone);
     populate(sphereRef.current, buckets.sphere);
-  }, [buckets, deviceStates, selectedDeviceId, hoveredDeviceId, isFloorDimmed]);
+
+    if (postRef.current && postItems.length > 0) {
+      postItems.forEach(({ anchor }, idx) => {
+        dummy.position.set(anchor.x, anchor.y / 2, anchor.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(0.055, anchor.y, 0.055);
+        dummy.updateMatrix();
+        postRef.current!.setMatrixAt(idx, dummy.matrix);
+      });
+      postRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [buckets, postItems, deviceStates, selectedDeviceId, hoveredDeviceId, isFloorDimmed]);
 
   // Active alarm/fault devices on this floor for lightweight beacon highlight
   const alarmingDevices = useMemo(
@@ -183,6 +214,10 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
   const focusedDevice = useMemo(
     () => devices.find((d) => d.id === selectedDeviceId) || devices.find((d) => d.id === hoveredDeviceId) || null,
     [devices, selectedDeviceId, hoveredDeviceId]
+  );
+  const focusedAnchor = useMemo(
+    () => (focusedDevice ? getAnchoredDeviceTransform(focusedDevice) : null),
+    [focusedDevice]
   );
   const focusedRuntime = focusedDevice ? deviceStates[focusedDevice.id] : undefined;
 
@@ -256,17 +291,28 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
         </instancedMesh>
       )}
 
+      {/* Mounting Posts for Open-Area Wall Devices (Nothing Hangs in Mid-Air) */}
+      {postItems.length > 0 && (
+        <instancedMesh
+          key={`posts-${postItems.length}`}
+          ref={postRef}
+          args={[UNIT_CYLINDER_GEO, SHARED_MATERIALS.brushedSteel, postItems.length]}
+          frustumCulled
+        />
+      )}
+
       {/* Active Alarm / Fault Beacons */}
       {alarmingDevices.length > 0 && (
         <group ref={alarmBeaconRef}>
           {alarmingDevices.map((dev) => {
             const st = deviceStates[dev.id];
+            const anc = getAnchoredDeviceTransform(dev);
             const beaconColor = st?.alarmState ? '#ef4444' : '#f59e0b';
             return (
               <mesh
                 key={`beacon-${dev.id}`}
                 geometry={UNIT_RING_GEO}
-                position={[dev.position.x, 0.06, dev.position.z]}
+                position={[anc.x, 0.06, anc.z]}
                 rotation={[-Math.PI / 2, 0, 0]}
               >
                 <meshBasicMaterial color={beaconColor} transparent opacity={0.85} side={THREE.DoubleSide} />
@@ -276,47 +322,36 @@ export const InstancedELVDevices: React.FC<InstancedELVDevicesProps> = ({
         </group>
       )}
 
-      {/* Single Selected/Hovered Device Halo + Tooltip */}
-      {focusedDevice && (
-        <group position={[focusedDevice.position.x, focusedDevice.position.y, focusedDevice.position.z]}>
+      {/* Compact Single-Pill Selected/Hovered Device Halo + Tooltip */}
+      {focusedDevice && focusedAnchor && (
+        <group position={[focusedAnchor.x, focusedAnchor.y, focusedAnchor.z]}>
           <mesh
             geometry={UNIT_RING_GEO}
-            scale={[1.1, 1.1, 1]}
-            position={[0, -focusedDevice.position.y + 0.04, 0]}
+            scale={[0.95, 0.95, 1]}
+            position={[0, -focusedAnchor.y + 0.04, 0]}
             rotation={[-Math.PI / 2, 0, 0]}
           >
-            <meshBasicMaterial color="#00f2fe" transparent opacity={0.85} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#EAB308" transparent opacity={0.9} side={THREE.DoubleSide} />
           </mesh>
-          <mesh
-            geometry={UNIT_CYLINDER_GEO}
-            scale={[0.02, Math.max(0.2, focusedDevice.position.y), 0.02]}
-            position={[0, -focusedDevice.position.y / 2, 0]}
-          >
-            <meshBasicMaterial color="#00f2fe" transparent opacity={0.5} />
-          </mesh>
-          <Html position={[0, 1.25, 0]} center distanceFactor={38} zIndexRange={[200, 50]}>
-            <div className="pointer-events-none px-3 py-2 rounded-lg bg-white border border-[#2563EB] text-left whitespace-nowrap shadow-lg">
+          <Html position={[0, 0.75, 0]} center distanceFactor={15} zIndexRange={[200, 50]}>
+            <div className="pointer-events-none px-2 py-1 rounded-md bg-[#13294B]/95 border border-[#EAB308] text-left whitespace-nowrap shadow max-w-[190px]">
               <div className="flex items-center gap-1.5">
                 <span
-                  className="w-2.5 h-2.5 rounded-full"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{
                     backgroundColor: focusedRuntime?.alarmState
                       ? '#DC2626'
                       : focusedRuntime?.faultState
                       ? '#F59E0B'
-                      : SYSTEM_COLOR_MAP[focusedDevice.system] || '#2563EB',
+                      : SYSTEM_COLOR_MAP[focusedDevice.system] || '#EAB308',
                   }}
                 />
-                <span className="font-mono text-[11px] font-bold text-[#172033]">{focusedDevice.id}</span>
-                {focusedRuntime && focusedRuntime.status !== 'Normal' && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5]">
-                    {focusedRuntime.status.toUpperCase()}
-                  </span>
-                )}
+                <span className="font-mono text-[10px] font-bold text-[#FDE68A] truncate">
+                  {focusedDevice.id}
+                </span>
               </div>
-              <div className="text-xs font-semibold text-[#172033] mt-0.5">{focusedDevice.name}</div>
-              <div className="text-[10px] text-[#64748B]">
-                {focusedDevice.zone} • {focusedDevice.panelReference}
+              <div className="text-[10px] text-[#FBF9F5] truncate">
+                {focusedDevice.name.replace(' [DEMO]', '')}
               </div>
             </div>
           </Html>

@@ -46,6 +46,7 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     purpose: 'technical',
     doors: [
       { position: [-6, 0, -2], width: 3.5, height: 3.0, rotation: 0, label: 'BHS SERVICE ENTRANCE' },
+      { position: [10, 0, 5], width: 2.8, height: 3.0, rotation: 90, label: 'BHS-MEP LINK' },
     ],
     description: 'High-speed baggage conveyor matrix, induction belts and tilt-tray sorters.',
   },
@@ -61,7 +62,8 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     ceilingColor: '#082f49',
     purpose: 'technical',
     doors: [
-      { position: [-17, 0, -3], width: 1.6, height: 2.4, rotation: 0, label: 'MTR SECURE ENTRY', isAccessControlled: true },
+      { position: [-17, 0, -3], width: 2.2, height: 2.6, rotation: 0, label: 'MTR SECURE ENTRY', isAccessControlled: true },
+      { position: [-11, 0, -9], width: 2.2, height: 2.6, rotation: 90, label: 'MTR CORRIDOR LINK' },
     ],
     description: 'Central server racks, fiber distribution frames, master FACP and core network switches.',
   },
@@ -77,7 +79,8 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     ceilingColor: '#111827',
     purpose: 'technical',
     doors: [
-      { position: [11, 0, 0], width: 2.8, height: 3.0, rotation: 90, label: 'MEP CHILLER ACCESS' },
+      { position: [11, 0, -8], width: 2.8, height: 3.0, rotation: 90, label: 'MEP CHILLER ACCESS' },
+      { position: [11, 0, 5], width: 2.8, height: 3.0, rotation: 90, label: 'MEP-BHS LINK' },
     ],
     description: 'Primary terminal chillers, water pumps, secondary VFDs and BMS DDC panels.',
   },
@@ -92,7 +95,11 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     wallColor: '#334155',
     ceilingColor: '#1e293b',
     purpose: 'circulation',
-    doors: [],
+    doors: [
+      { position: [-6, 0, -3], width: 3.5, height: 3.0, rotation: 0, label: 'TO BHS HALL' },
+      { position: [-10, 0, -9], width: 2.2, height: 2.6, rotation: 90, label: 'TO MTR SERVER ROOM' },
+      { position: [10, 0, -8], width: 2.8, height: 3.0, rotation: 90, label: 'TO MEP PLANT' },
+    ],
     description: 'Main service corridor connecting MTR, BHS and the airside vertical elevator shafts.',
   },
 
@@ -106,9 +113,9 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l1_arrival',
     bounds: { xMin: -24, xMax: 24, zMin: 0, zMax: 16 },
     floorHeight: 5.0,
-    floorColor: '#1e293b', // Polished granite terrazzo
-    wallColor: '#0f2942',
-    ceilingColor: '#0c1a2e',
+    floorColor: '#E5DDD0', // Polished cream granite terrazzo (Chennai Arrival Hall)
+    wallColor: '#C9B99B',
+    ceilingColor: '#5B3A1E',
     purpose: 'passenger',
     doors: [
       { position: [0, 0, 0], width: 8.0, height: 3.5, rotation: 0, label: 'CUSTOMS EXIT CHANNELS' },
@@ -122,11 +129,12 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l1_arrival',
     bounds: { xMin: -24, xMax: 24, zMin: -16, zMax: -1 },
     floorHeight: 5.0,
-    floorColor: '#172554',
-    wallColor: '#1e3a8a',
-    ceilingColor: '#0f172a',
+    floorColor: '#DFD6C7',
+    wallColor: '#1E3A5F',
+    ceilingColor: '#5B3A1E',
     purpose: 'security',
     doors: [
+      { position: [0, 0, -1], width: 8.0, height: 3.5, rotation: 0, label: 'CUSTOMS EXIT CHANNELS' },
       { position: [-12, 0, -16], width: 2.2, height: 2.6, rotation: 0, label: 'STAFF BORDER POST', isAccessControlled: true },
     ],
     description: 'Immigration desks, e-Visa biometric scanners, customs declarations and exit greeting lobby.',
@@ -147,7 +155,8 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     ceilingColor: '#041324',
     purpose: 'control_room',
     doors: [
-      { position: [-3, 0, -5], width: 1.8, height: 2.4, rotation: 90, label: 'CCR SECURE ENTRY', isAccessControlled: true },
+      { position: [-3, 0, -5], width: 2.2, height: 2.6, rotation: 90, label: 'CCR SECURE ENTRY', isAccessControlled: true },
+      { position: [-12, 0, 1], width: 3.0, height: 2.8, rotation: 0, label: 'CCR TRANSIT LOBBY' },
     ],
     description: 'Command and control hub: Central BMS workstation, multi-screen video wall, CCTV surveillance consoles, and emergency PAVA desk.',
   },
@@ -163,7 +172,8 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     ceilingColor: '#131b2e',
     purpose: 'technical',
     doors: [
-      { position: [2, 0, -5], width: 1.8, height: 2.4, rotation: 90, label: 'AOC STATION ENTRY', isAccessControlled: true },
+      { position: [2, 0, -5], width: 2.2, height: 2.6, rotation: 90, label: 'AOC STATION ENTRY', isAccessControlled: true },
+      { position: [12, 0, 1], width: 3.0, height: 2.8, rotation: 0, label: 'AOC TRANSIT ENTRY' },
     ],
     description: 'Flight dispatch offices, station manager suites, crew briefing and intermediate telecom closets.',
   },
@@ -174,11 +184,14 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l2_mezzanine',
     bounds: { xMin: -21, xMax: 21, zMin: 2, zMax: 12 },
     floorHeight: 4.2,
-    floorColor: '#1e293b',
-    wallColor: '#3b4252',
-    ceilingColor: '#1e2538',
+    floorColor: '#E4DCD0',
+    wallColor: '#BFA988',
+    ceilingColor: '#4A311C',
     purpose: 'passenger',
-    doors: [],
+    doors: [
+      { position: [-12, 0, 2], width: 3.0, height: 2.8, rotation: 0, label: 'TO CONTROL ROOM' },
+      { position: [12, 0, 2], width: 3.0, height: 2.8, rotation: 0, label: 'TO AOC' },
+    ],
     description: 'Glazed balustrade corridor overlooking the arrival hall for transiting passengers.',
   },
 
@@ -192,9 +205,9 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l3_departure',
     bounds: { xMin: -26, xMax: 26, zMin: -17, zMax: -2 },
     floorHeight: 6.0,
-    floorColor: '#1e293b', // Polished porcelain airport tile
-    wallColor: '#164e63',
-    ceilingColor: '#083344',
+    floorColor: '#ECE4D7', // Sunlit polished marble tile (Chennai Departure Hall)
+    wallColor: '#C5B090',
+    ceilingColor: '#6D4222',
     purpose: 'passenger',
     doors: [
       { position: [0, 0, -2], width: 10.0, height: 4.0, rotation: 0, label: 'SECURITY SHA SCREENING PORTAL' },
@@ -208,11 +221,12 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l3_departure',
     bounds: { xMin: -26, xMax: 26, zMin: -1, zMax: 7 },
     floorHeight: 6.0,
-    floorColor: '#152538',
-    wallColor: '#1e3852',
-    ceilingColor: '#0a1d2e',
+    floorColor: '#E3DACB',
+    wallColor: '#13294B',
+    ceilingColor: '#6D4222',
     purpose: 'security',
     doors: [
+      { position: [0, 0, -1], width: 10.0, height: 4.0, rotation: 0, label: 'SECURITY SHA ENTRY' },
       { position: [0, 0, 7], width: 12.0, height: 4.0, rotation: 0, label: 'PROMENADE & GATES ENTRANCE' },
     ],
     description: '16 ATRS automated tray return X-ray lanes, passenger body scanners and security supervision post.',
@@ -224,11 +238,13 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l3_departure',
     bounds: { xMin: -26, xMax: 26, zMin: 8, zMax: 17 },
     floorHeight: 6.0,
-    floorColor: '#1e293b',
-    wallColor: '#0e7490',
-    ceilingColor: '#164e63',
+    floorColor: '#EAE2D4',
+    wallColor: '#D97706',
+    ceilingColor: '#6D4222',
     purpose: 'passenger',
-    doors: [],
+    doors: [
+      { position: [0, 0, 8], width: 12.0, height: 4.0, rotation: 0, label: 'FROM SECURITY SCREENING' },
+    ],
     description: 'Passenger retail concessions, food court and passenger departure boarding gate lounges (Gates 21-32).',
   },
 
@@ -242,12 +258,13 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l4_cip_lounge',
     bounds: { xMin: -18, xMax: -1, zMin: -11, zMax: 11 },
     floorHeight: 4.5,
-    floorColor: '#2a2415', // Premium hardwood & acoustic carpet
-    wallColor: '#453518',
-    ceilingColor: '#1f190d',
+    floorColor: '#DFD2B8', // Warm champagne lounge carpet & teak trim
+    wallColor: '#9C7A49',
+    ceilingColor: '#4A311C',
     purpose: 'passenger',
     doors: [
-      { position: [-1, 0, 0], width: 2.0, height: 2.6, rotation: 90, label: 'VIP SUITE ENTRANCE', isAccessControlled: true },
+      { position: [-1, 0, 0], width: 2.4, height: 2.8, rotation: 90, label: 'VIP SUITE ENTRANCE', isAccessControlled: true },
+      { position: [-18, 0, 9.5], width: 3.2, height: 3.0, rotation: 90, label: 'L4 LIFT & STAIRS LOBBY' },
     ],
     description: 'Dedicated dignitary reception suites, private conference rooms and executive meeting facilities.',
   },
@@ -258,11 +275,13 @@ export const AIRPORT_ROOMS: ArchitecturalRoom[] = [
     floorId: 'l4_cip_lounge',
     bounds: { xMin: 1, xMax: 18, zMin: -11, zMax: 11 },
     floorHeight: 4.5,
-    floorColor: '#1e293b',
-    wallColor: '#383020',
-    ceilingColor: '#19150b',
+    floorColor: '#E7DEC8',
+    wallColor: '#8C6E45',
+    ceilingColor: '#4A311C',
     purpose: 'passenger',
-    doors: [],
+    doors: [
+      { position: [1, 0, 0], width: 2.4, height: 2.8, rotation: 90, label: 'LOUNGE CORRIDOR' },
+    ],
     description: 'Buffet dining, quiet relaxation zones, workstation pods and glazed panoramic airfield observation deck.',
   },
 ];
