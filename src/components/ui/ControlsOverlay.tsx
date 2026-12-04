@@ -35,6 +35,7 @@ export const ControlsOverlay: React.FC = () => {
   const toggleDebugPanel = useGraphicsStore((s) => s.toggleDebugPanel);
 
   const [showHelp, setShowHelp] = useState(false);
+  const [showMobileLegend, setShowMobileLegend] = useState(false);
 
   const cameraPresets: { id: CameraPreset; label: string }[] = [
     { id: 'iso', label: '3D Angle' },
@@ -44,18 +45,18 @@ export const ControlsOverlay: React.FC = () => {
   ];
 
   return (
-    <div className="absolute inset-0 pointer-events-none p-3.5 flex flex-col justify-between z-10 select-none">
+    <div className="absolute inset-0 pointer-events-none p-2.5 sm:p-3.5 flex flex-col justify-between z-10 select-none">
       {/* Top Floating Bar */}
-      <div className="flex items-center justify-between w-full pointer-events-auto gap-2">
-        <div className="flex items-center gap-1 p-1 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-lg shadow-sm">
-          <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#526075] px-2 flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between w-full pointer-events-auto gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-1 p-1 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-lg shadow-sm overflow-x-auto max-w-full">
+          <span className="hidden sm:flex text-[11px] font-display font-bold uppercase tracking-wider text-[#526075] px-2 items-center gap-1">
             <Camera className="w-3.5 h-3.5 text-[#13294B]" /> Camera
           </span>
           {cameraPresets.map((preset) => (
             <button
               key={preset.id}
               onClick={() => setCameraPreset(preset.id)}
-              className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1 rounded text-[11px] sm:text-xs font-semibold cursor-pointer whitespace-nowrap ${
                 cameraPreset === preset.id
                   ? 'bg-[#13294B] text-[#FBF9F5]'
                   : 'text-[#172235] hover:bg-[#EFE9DD]'
@@ -66,7 +67,7 @@ export const ControlsOverlay: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-lg shadow-sm">
+        <div className="flex items-center gap-0.5 sm:gap-1 p-1 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-lg shadow-sm overflow-x-auto max-w-full">
           <button
             onClick={toggleGrid}
             className={`p-1.5 rounded cursor-pointer ${
@@ -154,25 +155,37 @@ export const ControlsOverlay: React.FC = () => {
             <button onClick={() => setShowHelp(false)} className="text-[#526075] cursor-pointer">✕</button>
           </div>
           <div className="space-y-1 text-[#526075]">
-            <div><strong className="text-[#172235]">Rotate:</strong> Left-click + Drag</div>
-            <div><strong className="text-[#172235]">Pan:</strong> Right-click + Drag</div>
-            <div><strong className="text-[#172235]">Zoom:</strong> Mouse Scroll</div>
-            <div><strong className="text-[#172235]">Inspect:</strong> Click any floor or sensor</div>
+            <div><strong className="text-[#172235]">Rotate:</strong> Left-drag / 1-finger drag</div>
+            <div><strong className="text-[#172235]">Pan / Zoom:</strong> Right-drag &amp; scroll / 2-finger pinch</div>
+            <div><strong className="text-[#172235]">Inspect:</strong> Click or tap any floor or sensor</div>
           </div>
         </div>
       )}
 
       <GraphicsDebugPanel />
 
-      {/* Clean Wayfinding Color Legend */}
-      <div className="pointer-events-auto self-start bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-xl px-3.5 py-2.5 shadow-sm text-[11px]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#172235] font-medium">
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Fire Sensors</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" /> VESDA Pipes</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#eab308]" /> Voice Speakers</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" /> Cameras</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#13294B]" /> Door Readers</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" /> Climate Sensors</span>
+      {/* Clean Wayfinding Color Legend (collapsible on small mobile screens) */}
+      <div className="pointer-events-auto self-start flex flex-col items-start gap-1.5">
+        <button
+          type="button"
+          onClick={() => setShowMobileLegend((s) => !s)}
+          className="sm:hidden px-2.5 py-1 rounded-lg bg-[#FBF9F5]/95 border border-[#DDD5C5] shadow-sm text-[11px] font-semibold text-[#13294B] cursor-pointer"
+        >
+          {showMobileLegend ? 'Hide Legend' : 'Sensor Legend'}
+        </button>
+        <div
+          className={`${
+            showMobileLegend ? 'block' : 'hidden sm:block'
+          } bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-xl px-3 sm:px-3.5 py-2 sm:py-2.5 shadow-sm text-[11px]`}
+        >
+          <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1 text-[#172235] font-medium">
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#ef4444]" /> Fire Sensors</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#f97316]" /> VESDA Pipes</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#eab308]" /> Voice Speakers</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#06b6d4]" /> Cameras</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#13294B]" /> Door Readers</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#10b981]" /> Climate Sensors</span>
+          </div>
         </div>
       </div>
     </div>

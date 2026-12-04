@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {
   CCR_WORKSTATION_POS,
   liftAnimRef,
+  mobileMoveInputRef,
   playerTransformRef,
   useFirstPersonStore,
 } from '../../store/useFirstPersonStore';
@@ -55,6 +56,8 @@ export const FirstPersonController: React.FC = () => {
   const isPointerLocked = useRef(false);
   const isDraggingLook = useRef(false);
   const lastMouse = useRef({ x: 0, y: 0 });
+  const lookTouchId = useRef<number | null>(null);
+  const lastTouch = useRef({ x: 0, y: 0 });
   const yaw = useRef(0);
   const pitch = useRef(0);
   const lastTelemetrySyncRef = useRef(0);
@@ -226,6 +229,47 @@ export const FirstPersonController: React.FC = () => {
       if (isWalkthroughActive) e.preventDefault();
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.target !== gl.domElement || lookTouchId.current !== null) return;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      lookTouchId.current = t.identifier;
+      lastTouch.current = { x: t.clientX, y: t.clientY };
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (lookTouchId.current === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === lookTouchId.current) {
+          if (e.cancelable) e.preventDefault();
+          const dx = t.clientX - lastTouch.current.x;
+          const dy = t.clientY - lastTouch.current.y;
+          lastTouch.current = { x: t.clientX, y: t.clientY };
+          const sensitivity = 0.0052;
+          yaw.current -= dx * sensitivity;
+          pitch.current = Math.max(
+            -Math.PI / 2 + 0.06,
+            Math.min(Math.PI / 2 - 0.06, pitch.current - dy * sensitivity)
+          );
+          playerTransformRef.current.yaw = yaw.current;
+          playerTransformRef.current.pitch = pitch.current;
+          invalidate();
+          break;
+        }
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (lookTouchId.current === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === lookTouchId.current) {
+          lookTouchId.current = null;
+          break;
+        }
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
     window.addEventListener('mousedown', handleMouseDown);
@@ -233,6 +277,10 @@ export const FirstPersonController: React.FC = () => {
     window.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('pointerlockchange', handlePointerLockChange);
     gl.domElement.addEventListener('contextmenu', handleContextMenu);
+    gl.domElement.addEventListener('touchstart', handleTouchStart, { passive: true });
+    gl.domElement.addEventListener('touchmove', handleTouchMove, { passive: false });
+    gl.domElement.addEventListener('touchend', handleTouchEnd, { passive: true });
+    gl.domElement.addEventListener('touchcancel', handleTouchEnd, { passive: true });
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
@@ -242,6 +290,11 @@ export const FirstPersonController: React.FC = () => {
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('pointerlockchange', handlePointerLockChange);
       gl.domElement.removeEventListener('contextmenu', handleContextMenu);
+      gl.domElement.removeEventListener('touchstart', handleTouchStart);
+      gl.domElement.removeEventListener('touchmove', handleTouchMove);
+      gl.domElement.removeEventListener('touchend', handleTouchEnd);
+      gl.domElement.removeEventListener('touchcancel', handleTouchEnd);
+      lookTouchId.current = null;
       if (document.pointerLockElement) {
         document.exitPointerLock();
       }
@@ -301,8 +354,12 @@ export const FirstPersonController: React.FC = () => {
     // Keep lift cabin synced to current floor when idle
     liftAnimRef.cabinWorldY = floorElevation;
 
-    // 2. Player Movement + Wall & Doorway Collision
-    const speed = keys.current['ShiftLeft'] || keys.current['ShiftRight'] ? 9.5 : 5.2;
+    // 2. Player Movement (Keyboard WASD + Mobile Touch Thumbstick) + Wall & Doorway Collision
+    const joy = mobileMoveInputRef.current;
+    const isSprinting = Boolean(
+      keys.current['ShiftLeft'] || keys.current['ShiftRight'] || joy.sprint
+    );
+    const speed = isSprinting ? 9.5 : 5.2;
 
     _forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     _right.set(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
@@ -313,8 +370,12 @@ export const FirstPersonController: React.FC = () => {
     if (keys.current['KeyD'] || keys.current['ArrowRight']) _moveDir.add(_right);
     if (keys.current['KeyA'] || keys.current['ArrowLeft']) _moveDir.sub(_right);
 
-    if (_moveDir.lengthSq() > 0) {
-      _moveDir.normalize();
+    if (Math.abs(joy.y) > 0.04) _moveDir.addScaledVector(_forward, joy.y);
+    if (Math.abs(joy.x) > 0.04) _moveDir.addScaledVector(_right, joy.x);
+
+    const rawLen = _moveDir.length();
+    if (rawLen > 0.02) {
+      if (rawLen > 1) _moveDir.divideScalar(rawLen);
       const nextX = pos.x + _moveDir.x * speed * dt;
       const nextZ = pos.z + _moveDir.z * speed * dt;
 

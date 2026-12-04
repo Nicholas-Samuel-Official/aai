@@ -5,13 +5,19 @@ import {
   EyeOff,
   Filter,
   Layers,
+  X,
 } from 'lucide-react';
 import { useBuildingStore } from '../../store/useBuildingStore';
 import { useELVStore } from '../../store/useELVStore';
 import { FLOORS_DATA } from '../../data/floors';
 import { ELV_SYSTEMS_LIST } from '../../data/systems';
 
-export const LeftSidebar: React.FC = () => {
+interface LeftSidebarProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const LeftSidebar: React.FC<LeftSidebarProps> = ({ mobileOpen = false, onCloseMobile }) => {
   const selectedFloorId = useBuildingStore((s) => s.selectedFloorId);
   const setSelectedFloorId = useBuildingStore((s) => s.setSelectedFloorId);
   const floorVisibility = useBuildingStore((s) => s.floorVisibility);
@@ -27,18 +33,40 @@ export const LeftSidebar: React.FC = () => {
   const allSystemsVisible = Object.values(systemVisibility).every(Boolean);
 
   return (
-    <aside className="w-72 h-full bg-[#FBF9F5] border-r border-[#DDD5C5] flex flex-col z-20 select-none overflow-hidden shrink-0">
-      <div className="p-3.5 border-b border-[#DDD5C5] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#13294B]" />
-          <span className="text-xs font-display font-bold uppercase tracking-wider text-[#13294B]">
-            Floors &amp; Systems
-          </span>
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 bg-[#13294B]/40 backdrop-blur-[1px] z-30 lg:hidden"
+          onClick={onCloseMobile}
+        />
+      )}
+      <aside
+        className={`${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        } fixed lg:static inset-y-0 left-0 z-40 lg:z-20 w-72 h-full bg-[#FBF9F5] border-r border-[#DDD5C5] flex flex-col select-none overflow-hidden shrink-0 transition-transform duration-200 shadow-2xl lg:shadow-none`}
+      >
+        <div className="p-3.5 border-b border-[#DDD5C5] flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#13294B]" />
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#13294B]">
+              Floors &amp; Systems
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#13294B] text-[#FDE68A]">
+              {devices.length} pts
+            </span>
+            {onCloseMobile && (
+              <button
+                onClick={onCloseMobile}
+                className="lg:hidden p-1 rounded hover:bg-[#EFE9DD] text-[#526075] cursor-pointer"
+                aria-label="Close floors drawer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
-        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#13294B] text-[#FDE68A]">
-          {devices.length} pts
-        </span>
-      </div>
 
       <div className="flex-1 overflow-y-auto p-3.5 space-y-5">
         {/* 5 Terminal Levels */}
@@ -65,7 +93,10 @@ export const LeftSidebar: React.FC = () => {
               return (
                 <div
                   key={floor.id}
-                  onClick={() => setSelectedFloorId(floor.id)}
+                  onClick={() => {
+                    setSelectedFloorId(floor.id);
+                    onCloseMobile?.();
+                  }}
                   className={`flex items-center justify-between p-2.5 rounded-lg border transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-[#13294B] border-[#13294B] text-[#FBF9F5]'
@@ -154,5 +185,6 @@ export const LeftSidebar: React.FC = () => {
         </div>
       </div>
     </aside>
+    </>
   );
 };

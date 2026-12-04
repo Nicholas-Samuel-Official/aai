@@ -3,6 +3,7 @@ import { FloorId } from '../types/floor';
 import { ELVDeviceData } from '../types/device.types';
 import { AIRPORT_ROOMS } from '../data/rooms';
 import { FLOORS_DATA } from '../data/floors';
+import { isMobileOrTouchDevice } from '../utils/mobileDetect';
 
 export type InteractiveTargetType =
   | 'device'
@@ -17,6 +18,13 @@ export const playerTransformRef: {
   current: { x: number; y: number; z: number; yaw: number; pitch: number };
 } = {
   current: { x: 0, y: 1.7, z: -10, yaw: 0, pitch: 0 },
+};
+
+// High-frequency mutable mobile virtual joystick ref (x: -1..1 strafe, y: -1..1 fwd/back)
+export const mobileMoveInputRef: {
+  current: { x: number; y: number; sprint: boolean };
+} = {
+  current: { x: 0, y: 0, sprint: false },
 };
 
 // Mutable lift animation ref (0..1 door open factor & current world Y elevation during ride)
@@ -38,6 +46,7 @@ interface FirstPersonStoreState {
   interactiveTargetType: InteractiveTargetType;
   interactiveDoorId: string | null;
   crosshairEnabled: boolean;
+  touchControlsVisible: boolean;
   spawnVersion: number;
 
   // Realistic Elevator / Lift state
@@ -49,6 +58,7 @@ interface FirstPersonStoreState {
   enterWalkthrough: (floorId?: FloorId, spawnPos?: [number, number, number]) => void;
   exitWalkthrough: () => void;
   setPointerLocked: (locked: boolean) => void;
+  setTouchControlsVisible: (visible: boolean) => void;
   setPlayerFloor: (floorId: FloorId) => void;
   transitionStairsFloor: (floorId: FloorId, newPos: [number, number, number]) => void;
   syncPlayerTelemetry: (pos: [number, number, number]) => void;
@@ -104,6 +114,7 @@ export const useFirstPersonStore = create<FirstPersonStoreState>((set, get) => (
   interactiveTargetType: null,
   interactiveDoorId: null,
   crosshairEnabled: true,
+  touchControlsVisible: isMobileOrTouchDevice(),
   spawnVersion: 0,
 
   liftDoorsOpen: false,
@@ -139,7 +150,10 @@ export const useFirstPersonStore = create<FirstPersonStoreState>((set, get) => (
     }));
   },
 
-  exitWalkthrough: () =>
+  exitWalkthrough: () => {
+    mobileMoveInputRef.current.x = 0;
+    mobileMoveInputRef.current.y = 0;
+    mobileMoveInputRef.current.sprint = false;
     set({
       isWalkthroughActive: false,
       isPointerLocked: false,
@@ -149,9 +163,11 @@ export const useFirstPersonStore = create<FirstPersonStoreState>((set, get) => (
       liftDoorsOpen: false,
       isInsideLift: false,
       liftTargetFloorId: null,
-    }),
+    });
+  },
 
   setPointerLocked: (locked) => set({ isPointerLocked: locked }),
+  setTouchControlsVisible: (visible) => set({ touchControlsVisible: visible }),
 
   setPlayerFloor: (floorId) => {
     const spawn = getDefaultSpawnForFloor(floorId);

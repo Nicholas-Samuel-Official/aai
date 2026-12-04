@@ -28,7 +28,7 @@ export function App() {
   }, [stepSimulation]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F6F2EA] text-[#172235]">
+    <div className="flex h-dvh w-screen overflow-hidden bg-[#F6F2EA] text-[#172235] pb-[env(safe-area-inset-bottom)]">
       {/* Terminal Wayfinding Sidebar */}
       <SidebarNav
         mobileOpen={mobileNavOpen}

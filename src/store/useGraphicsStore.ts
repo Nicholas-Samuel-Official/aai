@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isMobileOrTouchDevice } from '../utils/mobileDetect';
 
 export type GraphicsQuality = 'low' | 'medium' | 'high';
 
@@ -16,7 +17,7 @@ export interface GraphicsPresetConfig {
 
 export const GRAPHICS_PRESETS: Record<GraphicsQuality, GraphicsPresetConfig> = {
   low: {
-    dpr: [0.75, 1.0],
+    dpr: [0.85, 1.15],
     shadows: false,
     shadowMapSize: 512,
     antialias: false,
@@ -24,7 +25,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsQuality, GraphicsPresetConfig> = {
     showFurnishings: false,
     showPipesAndLoops: true,
     maxDynamicLights: 2,
-    pixelDensityLabel: '0.75–1.0x',
+    pixelDensityLabel: '0.85–1.15x',
   },
   medium: {
     dpr: [1.0, 1.35],
@@ -90,8 +91,10 @@ interface GraphicsStoreState {
   clearDowngradeNotice: () => void;
 }
 
+const INITIAL_MOBILE = isMobileOrTouchDevice();
+
 export const useGraphicsStore = create<GraphicsStoreState>((set) => ({
-  quality: 'medium',
+  quality: INITIAL_MOBILE ? 'low' : 'medium',
   autoAdjustQuality: true,
   showDebugPanel: false,
   demandRendering: true,

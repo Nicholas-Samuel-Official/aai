@@ -17,12 +17,21 @@
     --airport-slate: #526075;
   }
 
+  html,
   body {
     margin: 0;
     padding: 0;
     background-color: #F6F2EA;
     color: #172235;
     font-family: var(--font-body);
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  select {
+    touch-action: manipulation;
   }
 
   h1, h2, h3, .font-display {

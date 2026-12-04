@@ -97,9 +97,13 @@ export const CameraController: React.FC = () => {
       ref={controlsRef}
       enableDamping
       dampingFactor={0.08}
-      rotateSpeed={0.8}
+      rotateSpeed={0.85}
       zoomSpeed={1.0}
-      panSpeed={0.8}
+      panSpeed={0.85}
+      touches={{
+        ONE: THREE.TOUCH.ROTATE,
+        TWO: THREE.TOUCH.DOLLY_PAN,
+      }}
       minDistance={10}
       maxDistance={240}
       maxPolarAngle={Math.PI / 2 - 0.02}

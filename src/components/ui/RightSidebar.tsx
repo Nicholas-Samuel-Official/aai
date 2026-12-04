@@ -19,7 +19,12 @@ import { T3_GROSS_AREA_REFERENCE } from '../../types/floor';
 import { ELV_SYSTEMS_LIST } from '../../data/systems';
 import { resolveSensorConnections } from '../../utils/sensorConnections';
 
-export const RightSidebar: React.FC = () => {
+interface RightSidebarProps {
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const RightSidebar: React.FC<RightSidebarProps> = ({ mobileOpen = false, onCloseMobile }) => {
   const selectedFloorId = useBuildingStore((s) => s.selectedFloorId);
   const isExploded = useBuildingStore((s) => s.isExploded);
   const explosionMultiplier = useBuildingStore((s) => s.explosionMultiplier);
@@ -44,27 +49,48 @@ export const RightSidebar: React.FC = () => {
   }, [selectedDevice, devices, isExploded, explosionMultiplier]);
 
   return (
-    <aside className="w-80 h-full bg-[#FBF9F5] border-l border-[#DDD5C5] flex flex-col z-20 select-none overflow-hidden shrink-0">
-      <div className="p-3.5 border-b border-[#DDD5C5] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {selectedDevice ? (
-            <Cpu className="w-4 h-4 text-[#13294B]" />
-          ) : (
-            <Info className="w-4 h-4 text-[#13294B]" />
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 bg-[#13294B]/40 backdrop-blur-[1px] z-30 lg:hidden"
+          onClick={onCloseMobile}
+        />
+      )}
+      <aside
+        className={`${
+          mobileOpen
+            ? 'translate-y-0 md:translate-x-0'
+            : 'translate-y-full md:translate-y-0 md:translate-x-full lg:translate-x-0'
+        } fixed lg:static inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 z-40 lg:z-20 w-full md:w-80 h-[72dvh] md:h-full bg-[#FBF9F5] border-t md:border-t-0 md:border-l border-[#DDD5C5] rounded-t-2xl md:rounded-none flex flex-col select-none overflow-hidden shrink-0 transition-transform duration-200 shadow-2xl lg:shadow-none`}
+      >
+        {/* Mobile sheet drag handle */}
+        <div className="md:hidden w-10 h-1 rounded-full bg-[#CBD5E1] mx-auto mt-2 shrink-0" />
+        <div className="p-3.5 border-b border-[#DDD5C5] flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {selectedDevice ? (
+              <Cpu className="w-4 h-4 text-[#13294B]" />
+            ) : (
+              <Info className="w-4 h-4 text-[#13294B]" />
+            )}
+            <span className="text-xs font-display font-bold uppercase tracking-wider text-[#13294B]">
+              {selectedDevice ? 'Sensor & Connections' : selectedFloor ? 'Floor Details' : 'Terminal Summary'}
+            </span>
+          </div>
+          {(selectedDevice || onCloseMobile) && (
+            <button
+              onClick={() => {
+                if (selectedDevice) setSelectedDeviceId(null);
+                onCloseMobile?.();
+              }}
+              className={`p-1 rounded hover:bg-[#EFE9DD] text-[#526075] hover:text-[#172235] cursor-pointer ${
+                !selectedDevice ? 'lg:hidden' : ''
+              }`}
+              aria-label="Close inspector"
+            >
+              <X className="w-4 h-4" />
+            </button>
           )}
-          <span className="text-xs font-display font-bold uppercase tracking-wider text-[#13294B]">
-            {selectedDevice ? 'Sensor & Connections' : selectedFloor ? 'Floor Details' : 'Terminal Summary'}
-          </span>
         </div>
-        {selectedDevice && (
-          <button
-            onClick={() => setSelectedDeviceId(null)}
-            className="p-1 rounded hover:bg-[#EFE9DD] text-[#526075] hover:text-[#172235] cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {selectedDevice && connectionGraph ? (
@@ -241,5 +267,6 @@ export const RightSidebar: React.FC = () => {
         )}
       </div>
     </aside>
+    </>
   );
 };

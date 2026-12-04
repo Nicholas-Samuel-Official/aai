@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { SceneLighting } from './SceneLighting';
 import { BuildingModel } from './BuildingModel';
@@ -25,18 +25,37 @@ export const BuildingScene: React.FC = () => {
 
   const quality = useGraphicsStore((s) => s.quality);
   const preset = GRAPHICS_PRESETS[quality];
+  const [contextLost, setContextLost] = useState(false);
 
   return (
-    <div className="w-full h-full relative select-none bg-[#DCEBF7]">
+    <div className="w-full h-full relative select-none bg-[#DCEBF7] touch-none">
       <Canvas
         frameloop="demand"
         dpr={preset.dpr}
         shadows={preset.shadows}
-        camera={{ position: [52, 23, 72], fov: 44, near: 0.15, far: 760 }}
+        camera={{ position: [52, 23, 72], fov: 48, near: 0.15, far: 760 }}
         gl={{
           antialias: preset.antialias,
           powerPreference: 'high-performance',
           alpha: false,
+        }}
+        onCreated={({ gl }) => {
+          const dom = gl.domElement;
+          dom.addEventListener(
+            'webglcontextlost',
+            (e) => {
+              e.preventDefault();
+              setContextLost(true);
+            },
+            false
+          );
+          dom.addEventListener(
+            'webglcontextrestored',
+            () => {
+              setContextLost(false);
+            },
+            false
+          );
         }}
         onPointerMissed={(e) => {
           if (e.type === 'click' && !isPlacementMode && !isWalkthroughActive) {
@@ -69,6 +88,24 @@ export const BuildingScene: React.FC = () => {
           )}
         </Suspense>
       </Canvas>
+      {contextLost && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#DCEBF7]/90 p-6 text-center">
+          <div className="bg-[#FBF9F5] border border-[#DDD5C5] rounded-xl p-4 shadow-lg max-w-xs space-y-2">
+            <div className="font-display font-bold text-base text-[#13294B] uppercase">
+              Restoring 3D View
+            </div>
+            <p className="text-xs text-[#526075]">
+              Mobile graphics context paused while switching apps. Tap below if it does not resume automatically.
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-3 py-1.5 rounded-lg bg-[#13294B] text-[#FBF9F5] text-xs font-semibold cursor-pointer"
+            >
+              Reload 3D View
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
