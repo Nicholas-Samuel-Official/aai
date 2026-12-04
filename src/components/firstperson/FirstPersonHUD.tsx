@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -17,7 +17,7 @@ import { FLOORS_DATA } from '../../data/floors';
 import { FloorId } from '../../types/floor';
 import { AIRPORT_ROOMS } from '../../data/rooms';
 import { MobileTouchControls } from './MobileTouchControls';
-import { isCompactPhoneViewport } from '../../utils/mobileDetect';
+import { useViewportMetrics } from '../../utils/mobileDetect';
 
 const QUICK_SPOTS: { label: string; floorId: FloorId; pos: [number, number, number] }[] = [
   { label: 'Control Room', floorId: 'l2_mezzanine', pos: [-12, 1.7, -3.5] },
@@ -53,16 +53,23 @@ export const FirstPersonHUD: React.FC = () => {
   const openDeviceInSimulator = useELVStore((s) => s.openDeviceInSimulator);
   const setSelectedFloorId = useBuildingStore((s) => s.setSelectedFloorId);
 
-  const [areasOpen, setAreasOpen] = useState(() => !isCompactPhoneViewport());
+  const { isCompactViewport, isLandscapeMobile } = useViewportMetrics();
+  const [areasOpen, setAreasOpen] = useState(() => !isCompactViewport);
+
+  // Auto-collapse Quick Jump list on rotation to compact phone / landscape mobile
+  useEffect(() => {
+    if (isCompactViewport) {
+      setAreasOpen(false);
+    }
+  }, [isCompactViewport]);
 
   if (!isWalkthroughActive) return null;
 
   const currentFloor = FLOORS_DATA.find((f) => f.id === playerFloorId) || FLOORS_DATA[3];
   const rooms = AIRPORT_ROOMS.filter((r) => r.floorId === playerFloorId);
 
-  const compactPhone = isCompactPhoneViewport();
-  const mapW = compactPhone ? 112 : 160;
-  const mapH = compactPhone ? 78 : 110;
+  const mapW = isLandscapeMobile ? 104 : isCompactViewport ? 112 : 160;
+  const mapH = isLandscapeMobile ? 68 : isCompactViewport ? 78 : 110;
   const scaleX = mapW / currentFloor.dimensions.width;
   const scaleZ = mapH / currentFloor.dimensions.length;
 
@@ -70,25 +77,37 @@ export const FirstPersonHUD: React.FC = () => {
   const playerDotZ = mapH / 2 + playerPosition[2] * scaleZ;
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-30 select-none overflow-hidden flex flex-col justify-between p-2.5 sm:p-4">
+    <div
+      className={`absolute inset-0 pointer-events-none z-30 select-none overflow-hidden flex flex-col justify-between ${
+        isLandscapeMobile ? 'p-2' : 'p-2.5 sm:p-4'
+      }`}
+    >
       <div className="flex items-start justify-between gap-2 sm:gap-3 w-full pointer-events-auto">
-        <div className="space-y-1.5 sm:space-y-2 min-w-0">
-          <div className="p-2 sm:p-3 rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] text-[#172235] shadow-md flex items-center gap-2 sm:gap-3">
+        <div className={`min-w-0 ${isLandscapeMobile ? 'flex items-start gap-2' : 'space-y-1.5 sm:space-y-2'}`}>
+          <div
+            className={`rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] text-[#172235] shadow-md flex items-center gap-2 sm:gap-3 ${
+              isLandscapeMobile ? 'p-1.5' : 'p-2 sm:p-3'
+            }`}
+          >
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#13294B] border border-[#EAB308] flex items-center justify-center text-[#EAB308] font-display font-bold text-xs sm:text-sm shrink-0">
               L{currentFloor.levelNumber}
             </div>
             <div className="min-w-0">
-              <div className="font-display font-bold text-sm sm:text-base uppercase tracking-wide text-[#13294B] truncate">
+              <div className="font-display font-bold text-xs sm:text-base uppercase tracking-wide text-[#13294B] truncate">
                 {currentFloor.name}
               </div>
-              <div className="text-[11px] sm:text-xs text-[#B45309] flex items-center gap-1 font-medium truncate">
+              <div className="text-[10px] sm:text-xs text-[#B45309] flex items-center gap-1 font-medium truncate">
                 <MapPin className="w-3 h-3 shrink-0" />
-                <span className="truncate max-w-[130px] sm:max-w-none">{currentRoomName}</span>
+                <span className="truncate max-w-[130px] sm:max-w-[180px]">{currentRoomName}</span>
               </div>
             </div>
           </div>
 
-          <div className="p-2 sm:p-2.5 rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] shadow-md max-w-[215px] sm:max-w-xs">
+          <div
+            className={`rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] shadow-md ${
+              isLandscapeMobile ? 'p-1.5 max-w-[180px]' : 'p-2 sm:p-2.5 max-w-[215px] sm:max-w-xs'
+            }`}
+          >
             <button
               type="button"
               onClick={() => setAreasOpen((v) => !v)}
@@ -101,14 +120,14 @@ export const FirstPersonHUD: React.FC = () => {
               {areasOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
             {areasOpen && (
-              <div className="flex flex-wrap gap-1 mt-1.5">
+              <div className="flex flex-wrap gap-1 mt-1.5 max-h-28 overflow-y-auto">
                 {QUICK_SPOTS.map((spot) => (
                   <button
                     key={spot.label}
                     onClick={() => {
                       enterWalkthrough(spot.floorId, spot.pos);
                       setSelectedFloorId(spot.floorId);
-                      if (compactPhone) setAreasOpen(false);
+                      if (isCompactViewport) setAreasOpen(false);
                     }}
                     className="px-2 py-1 rounded-md bg-[#F3EFE6] hover:bg-[#13294B] hover:text-[#FBF9F5] border border-[#DDD5C5] text-[10px] font-semibold text-[#172235] transition-colors cursor-pointer"
                   >
@@ -120,7 +139,8 @@ export const FirstPersonHUD: React.FC = () => {
           </div>
         </div>
 
-        <div className="hidden lg:flex items-center gap-1 p-1.5 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-xl shadow-md">
+        {!isLandscapeMobile && (
+          <div className="hidden lg:flex items-center gap-1 p-1.5 bg-[#FBF9F5]/95 border border-[#DDD5C5] rounded-xl shadow-md">
           <span className="text-[11px] font-semibold text-[#526075] px-2 flex items-center gap-1">
             <Layers className="w-3.5 h-3.5 text-[#13294B]" /> Floor:
           </span>
@@ -141,6 +161,7 @@ export const FirstPersonHUD: React.FC = () => {
             </button>
           ))}
         </div>
+        )}
 
         <div className="flex flex-col items-end gap-2">
           <div className="p-2.5 rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] shadow-md">
@@ -249,9 +270,17 @@ export const FirstPersonHUD: React.FC = () => {
         </div>
       </div>
 
-      <div className="w-full flex flex-col gap-2 pointer-events-none">
-        {/* Interactive Prompt Card / Lift / Stairs (Full-width safe above joystick on mobile) */}
-        <div className="self-center flex flex-col items-center gap-1.5 pointer-events-auto max-w-full">
+      <div
+        className={`w-full flex gap-2 pointer-events-none ${
+          isLandscapeMobile ? 'flex-row-reverse items-end justify-between' : 'flex-col'
+        }`}
+      >
+        {/* Interactive Prompt Card / Lift / Stairs */}
+        <div
+          className={`flex flex-col items-center gap-1.5 pointer-events-auto max-w-full ${
+            isLandscapeMobile ? 'flex-1 items-end' : 'self-center'
+          }`}
+        >
           {isInsideLift || liftTargetFloorId ? (
             <div className="px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl bg-[#13294B] border-2 border-[#EAB308] text-[#FBF9F5] shadow-xl flex flex-wrap items-center gap-2 sm:gap-3 max-w-full">
               <div className="text-left">
@@ -397,37 +426,43 @@ export const FirstPersonHUD: React.FC = () => {
         </div>
 
         {/* Bottom Control Row: Touch Joystick (Mobile) + Hint Pill */}
-        <div className="w-full flex items-end justify-between gap-2 pointer-events-none">
+        <div
+          className={`flex items-end justify-between gap-2 pointer-events-none ${
+            isLandscapeMobile ? 'shrink-0' : 'w-full'
+          }`}
+        >
           {touchControlsVisible && <MobileTouchControls />}
 
-          <div className="flex-1 flex flex-col items-center sm:items-end justify-end gap-1.5 pointer-events-auto min-w-0">
-            {touchControlsVisible ? (
-              <div className="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold border shadow-sm bg-[#FBF9F5]/95 border-[#DDD5C5] text-[#13294B] text-center">
-                Joystick: Walk · Drag screen: Look 360°
-              </div>
-            ) : (
-              <>
-                <div
-                  className={`px-3 py-1 rounded-full text-[11px] font-mono font-semibold border shadow-sm ${
-                    isPointerLocked
-                      ? 'bg-[#13294B] border-[#EAB308] text-[#FDE68A]'
-                      : 'bg-[#FEF3C7] border-[#D97706] text-[#13294B]'
-                  }`}
-                >
-                  {isPointerLocked
-                    ? '360° MOUSE LOCKED · Move mouse to look everywhere · Press ESC to unlock'
-                    : 'Click anywhere in 3D view to LOCK MOUSE (360° look) · Or drag mouse'}
+          {!isLandscapeMobile && (
+            <div className="flex-1 flex flex-col items-center sm:items-end justify-end gap-1.5 pointer-events-auto min-w-0">
+              {touchControlsVisible ? (
+                <div className="px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-semibold border shadow-sm bg-[#FBF9F5]/95 border-[#DDD5C5] text-[#13294B] text-center">
+                  Joystick: Walk · Drag screen: Look 360°
                 </div>
-                <div className="px-4 py-2 rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] shadow-sm text-xs text-[#526075] flex flex-wrap items-center justify-center gap-3">
-                  <span><strong className="text-[#172235]">Walk:</strong> W A S D (Shift to sprint)</span>
-                  <span>•</span>
-                  <span><strong className="text-[#172235]">Look:</strong> Drag mouse (or press L to lock)</span>
-                  <span>•</span>
-                  <span><strong className="text-[#172235]">Connections:</strong> Click any sensor or press E</span>
-                </div>
-              </>
-            )}
-          </div>
+              ) : (
+                <>
+                  <div
+                    className={`px-3 py-1 rounded-full text-[11px] font-mono font-semibold border shadow-sm ${
+                      isPointerLocked
+                        ? 'bg-[#13294B] border-[#EAB308] text-[#FDE68A]'
+                        : 'bg-[#FEF3C7] border-[#D97706] text-[#13294B]'
+                    }`}
+                  >
+                    {isPointerLocked
+                      ? '360° MOUSE LOCKED · Move mouse to look everywhere · Press ESC to unlock'
+                      : 'Click anywhere in 3D view to LOCK MOUSE (360° look) · Or drag mouse'}
+                  </div>
+                  <div className="px-4 py-2 rounded-xl bg-[#FBF9F5]/95 border border-[#DDD5C5] shadow-sm text-xs text-[#526075] flex flex-wrap items-center justify-center gap-3">
+                    <span><strong className="text-[#172235]">Walk:</strong> W A S D (Shift to sprint)</span>
+                    <span>•</span>
+                    <span><strong className="text-[#172235]">Look:</strong> Drag mouse (or press L to lock)</span>
+                    <span>•</span>
+                    <span><strong className="text-[#172235]">Connections:</strong> Click any sensor or press E</span>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

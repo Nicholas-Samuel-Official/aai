@@ -22,7 +22,7 @@ export const GraphicsDebugPanel: React.FC = () => {
   const preset = GRAPHICS_PRESETS[quality];
 
   return (
-    <div className="absolute bottom-12 sm:bottom-14 left-2.5 right-2.5 sm:left-auto sm:right-4 z-40 sm:w-72 rounded-xl bg-[#FBF9F5] border border-[#DDD5C5] shadow-xl p-4 text-xs select-none pointer-events-auto space-y-3">
+    <div className="absolute bottom-11 sm:bottom-14 left-2.5 right-2.5 sm:left-auto sm:right-4 z-40 sm:w-72 max-h-[74dvh] overflow-y-auto rounded-xl bg-[#FBF9F5] border border-[#DDD5C5] shadow-xl p-3.5 sm:p-4 text-xs select-none pointer-events-auto space-y-3">
       <div className="flex items-center justify-between border-b border-[#E5DEC9] pb-2">
         <div className="flex items-center gap-1.5 font-display font-bold text-sm uppercase tracking-wide text-[#13294B]">
           <Gauge className="w-4 h-4 text-[#D97706]" />

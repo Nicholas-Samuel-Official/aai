@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import { mobileMoveInputRef } from '../../store/useFirstPersonStore';
+import { useViewportMetrics } from '../../utils/mobileDetect';
 
 /**
  * Zero-rerender virtual analog thumbstick + sprint toggle for Android & iPhone walkthroughs.
  */
 export const MobileTouchControls: React.FC = () => {
+  const { isLandscapeMobile } = useViewportMetrics();
   const padRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const activePointerId = useRef<number | null>(null);
   const [sprinting, setSprinting] = useState(false);
-
-  const maxRadius = 38;
 
   const resetStick = () => {
     activePointerId.current = null;
@@ -34,6 +34,7 @@ export const MobileTouchControls: React.FC = () => {
     const pad = padRef.current;
     if (!pad) return;
     const rect = pad.getBoundingClientRect();
+    const maxRadius = Math.max(24, rect.width * 0.34);
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     let dx = clientX - cx;
@@ -87,7 +88,7 @@ export const MobileTouchControls: React.FC = () => {
   };
 
   return (
-    <div className="pointer-events-auto flex items-end gap-2.5 select-none">
+    <div className="pointer-events-auto flex items-end gap-2 select-none">
       {/* Virtual Analog Thumbstick */}
       <div
         ref={padRef}
@@ -95,17 +96,21 @@ export const MobileTouchControls: React.FC = () => {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
-        className="relative w-28 h-28 rounded-full bg-[#13294B]/45 backdrop-blur-sm border-2 border-[#EAB308]/75 shadow-xl flex items-center justify-center touch-none cursor-grab active:cursor-grabbing"
+        className={`relative rounded-full bg-[#13294B]/45 backdrop-blur-sm border-2 border-[#EAB308]/75 shadow-xl flex items-center justify-center touch-none cursor-grab active:cursor-grabbing ${
+          isLandscapeMobile ? 'w-20 h-20' : 'w-28 h-28'
+        }`}
         aria-label="Walk joystick"
       >
         {/* Crosshair ticks */}
-        <div className="absolute inset-3 rounded-full border border-white/15 pointer-events-none" />
-        <span className="absolute top-1.5 text-[9px] font-mono font-bold text-[#FDE68A]/70 pointer-events-none">
+        <div className="absolute inset-2.5 rounded-full border border-white/15 pointer-events-none" />
+        <span className="absolute top-1 text-[8px] font-mono font-bold text-[#FDE68A]/70 pointer-events-none">
           FWD
         </span>
         <div
           ref={knobRef}
-          className="w-11 h-11 rounded-full bg-[#EAB308] border-2 border-[#FBF9F5] shadow-md pointer-events-none will-change-transform"
+          className={`rounded-full bg-[#EAB308] border-2 border-[#FBF9F5] shadow-md pointer-events-none will-change-transform ${
+            isLandscapeMobile ? 'w-8 h-8' : 'w-11 h-11'
+          }`}
         />
       </div>
 
@@ -113,7 +118,9 @@ export const MobileTouchControls: React.FC = () => {
       <button
         type="button"
         onClick={toggleSprint}
-        className={`h-11 px-3 rounded-full border text-[11px] font-mono font-bold flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors ${
+        className={`rounded-full border text-[11px] font-mono font-bold flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors ${
+          isLandscapeMobile ? 'h-9 px-2.5' : 'h-11 px-3'
+        } ${
           sprinting
             ? 'bg-[#EAB308] border-[#FBF9F5] text-[#13294B]'
             : 'bg-[#13294B]/80 border-[#EAB308]/60 text-[#FBF9F5]'

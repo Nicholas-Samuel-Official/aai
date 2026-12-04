@@ -18,6 +18,7 @@ import { FLOORS_DATA } from '../../data/floors';
 import { T3_GROSS_AREA_REFERENCE } from '../../types/floor';
 import { ELV_SYSTEMS_LIST } from '../../data/systems';
 import { resolveSensorConnections } from '../../utils/sensorConnections';
+import { useViewportMetrics } from '../../utils/mobileDetect';
 
 interface RightSidebarProps {
   mobileOpen?: boolean;
@@ -42,6 +43,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ mobileOpen = false, 
   const selectedFloor = FLOORS_DATA.find((f) => f.id === selectedFloorId);
   const selectedDevice = devices.find((d) => d.id === selectedDeviceId);
   const selectedRt = selectedDevice ? deviceStates[selectedDevice.id] : undefined;
+  const { isLandscapeMobile } = useViewportMetrics();
 
   const connectionGraph = useMemo(() => {
     if (!selectedDevice) return null;
@@ -58,13 +60,21 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ mobileOpen = false, 
       )}
       <aside
         className={`${
-          mobileOpen
-            ? 'translate-y-0 md:translate-x-0'
-            : 'translate-y-full md:translate-y-0 md:translate-x-full lg:translate-x-0'
-        } fixed lg:static inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 z-40 lg:z-20 w-full md:w-80 h-[72dvh] md:h-full bg-[#FBF9F5] border-t md:border-t-0 md:border-l border-[#DDD5C5] rounded-t-2xl md:rounded-none flex flex-col select-none overflow-hidden shrink-0 transition-transform duration-200 shadow-2xl lg:shadow-none`}
+          isLandscapeMobile
+            ? `${
+                mobileOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
+              } fixed lg:static inset-y-0 left-auto right-0 z-40 lg:z-20 w-80 h-full border-l rounded-none`
+            : `${
+                mobileOpen
+                  ? 'translate-y-0 md:translate-x-0'
+                  : 'translate-y-full md:translate-y-0 md:translate-x-full lg:translate-x-0'
+              } fixed lg:static inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 z-40 lg:z-20 w-full md:w-80 h-[72dvh] md:h-full border-t md:border-t-0 md:border-l rounded-t-2xl md:rounded-none`
+        } bg-[#FBF9F5] border-[#DDD5C5] flex flex-col select-none overflow-hidden shrink-0 transition-transform duration-200 shadow-2xl lg:shadow-none`}
       >
-        {/* Mobile sheet drag handle */}
-        <div className="md:hidden w-10 h-1 rounded-full bg-[#CBD5E1] mx-auto mt-2 shrink-0" />
+        {/* Mobile sheet drag handle (portrait phones only) */}
+        {!isLandscapeMobile && (
+          <div className="md:hidden w-10 h-1 rounded-full bg-[#CBD5E1] mx-auto mt-2 shrink-0" />
+        )}
         <div className="p-3.5 border-b border-[#DDD5C5] flex items-center justify-between">
           <div className="flex items-center gap-2">
             {selectedDevice ? (

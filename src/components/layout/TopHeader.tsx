@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, Menu, PlaneTakeoff, Radio } from 'lucide-react';
 import { useSimulationStore } from '../../store/useSimulationStore';
+import { useViewportMetrics } from '../../utils/mobileDetect';
 
 interface TopHeaderProps {
   onOpenMobileNav: () => void;
@@ -11,6 +12,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileNav }) => {
   const activeFaultCount = useSimulationStore((s) => s.activeFaultCount);
   const lastUpdatedAt = useSimulationStore((s) => s.lastUpdatedAt);
   const isPaused = useSimulationStore((s) => s.isPaused);
+  const { isLandscapeMobile } = useViewportMetrics();
 
   const statusMeta =
     activeAlarmCount > 0
@@ -32,7 +34,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileNav }) => {
         };
 
   return (
-    <header className="h-14 sm:h-16 bg-[#FBF9F5] border-b border-[#DDD5C5] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20 relative overflow-hidden">
+    <header
+      className={`${
+        isLandscapeMobile ? 'h-11 px-2.5' : 'h-14 sm:h-16 px-3 sm:px-6'
+      } bg-[#FBF9F5] border-b border-[#DDD5C5] flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20 relative overflow-hidden`}
+    >
       {/* Subtle architectural gold accent hairline at very top */}
       <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#13294B] via-[#EAB308] to-[#13294B]" />
 
@@ -50,14 +56,23 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileNav }) => {
             <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#13294B] text-[#EAB308] font-display font-bold text-xs tracking-wider uppercase">
               MAA · T3
             </span>
-            <h1 className="font-display text-base sm:text-xl font-bold text-[#13294B] uppercase tracking-wide truncate">
-              Chennai Airport T3<span className="hidden sm:inline"> · Safety &amp; Operations</span>
+            <h1
+              className={`font-display font-bold text-[#13294B] uppercase tracking-wide truncate ${
+                isLandscapeMobile ? 'text-sm' : 'text-base sm:text-xl'
+              }`}
+            >
+              Chennai Airport T3
+              {!isLandscapeMobile && (
+                <span className="hidden sm:inline"> · Safety &amp; Operations</span>
+              )}
             </h1>
           </div>
-          <p className="hidden sm:flex text-xs text-[#526075] truncate items-center gap-1.5">
-            <PlaneTakeoff className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
-            <span>Interactive 3D Terminal Architecture &amp; Integrated Fire/ELV Monitoring</span>
-          </p>
+          {!isLandscapeMobile && (
+            <p className="hidden sm:flex text-xs text-[#526075] truncate items-center gap-1.5">
+              <PlaneTakeoff className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
+              <span>Interactive 3D Terminal Architecture &amp; Integrated Fire/ELV Monitoring</span>
+            </p>
+          )}
         </div>
       </div>
 
